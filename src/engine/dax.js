@@ -251,7 +251,7 @@ class Ev {
       }
       case 'set': return { cols: [{ n: 'Value' }], rows: e.a.map(x => [this.scalar(x, cx, rc, vars)]) };
       case 'bin': return this.bin(e, cx, rc, vars);
-      case 'call': { const f = Object.hasOwn(FN, e.f) && FN[e.f]; if (!f) fail(`The function ${e.f} is not available in this practice engine.`, KNOWN.has(e.f) ? 'It is a real DAX function. Try it in Power BI Desktop.' : 'Check the spelling. If it is valid DAX, test it in Power BI Desktop.'); return f.call(this, e.a, cx, rc, vars); }
+      case 'call': { const f = Object.hasOwn(FN, e.f) && FN[e.f]; if (!f) fail(`The function ${e.f} is not available in this practice engine.`, KNOWN.has(e.f) ? 'It is a real DAX function. Try it in Power BI Desktop.' : 'Check the spelling. If it is valid DAX, test it in Power BI Desktop.'); if (e.a.length > (MAXARGS[e.f] ?? 99)) fail(`Too many arguments were passed to the ${e.f} function. It accepts at most ${MAXARGS[e.f]}.`, /^(SUM|AVERAGE|MIN|MAX|COUNT|DISTINCTCOUNT|COUNTROWS)$/.test(e.f) ? 'To add a filter, wrap the expression in CALCULATE.' : 'Check the commas and parentheses.'); return f.call(this, e.a, cx, rc, vars); }
     }
   }
   bin(e, cx, rc, vars) {
@@ -408,6 +408,7 @@ const FN = {
   USERPRINCIPALNAME(a, cx) { return cx.user || 'you@example.com'; }, USERNAME(a, cx) { return cx.user || 'you@example.com'; },
   KEEPFILTERS() { fail('KEEPFILTERS can only be used as a filter argument of CALCULATE.'); }, USERELATIONSHIP() { fail('USERELATIONSHIP can only be used inside CALCULATE.'); },
 };
+const MAXARGS = Object.fromEntries('BLANK0 TRUE0 FALSE0 ABS1 AVERAGE1 COUNT1 COUNTA1 COUNTBLANK1 COUNTROWS1 DATESMTD1 DAY1 DISTINCT1 DISTINCTCOUNT1 FIRSTDATE1 HASONEVALUE1 INT1 ISBLANK1 ISFILTERED1 ISINSCOPE1 LASTDATE1 MONTH1 NOT1 PREVIOUSMONTH1 RELATED1 RELATEDTABLE1 SAMEPERIODLASTYEAR1 SQRT1 SUM1 VALUES1 YEAR1 AND2 OR2 AVERAGEX2 COUNTX2 DATESYTD2 EDATE2 EOMONTH2 FILTER2 MAX2 MIN2 MOD2 ROUND2 SELECTEDVALUE2 SUMX2 DATE3 DATEADD3 DATEDIFF3 DATESBETWEEN3 DIVIDE3 FORMAT3 IF3 MAXX3 MINX3 DATESINPERIOD4 TOTALYTD4 RANKX5'.split(' ').map(x => [x.slice(0, -1), +x.slice(-1)]));
 export const SUPPORTED = Object.keys(FN).sort();
 const KNOWN = new Set('LOOKUPVALUE GENERATESERIES CALENDAR CALENDARAUTO SUMMARIZECOLUMNS TREATAS CROSSFILTER WINDOW OFFSET INDEX RANK EARLIER UNION INTERSECT EXCEPT GENERATE ROW DATATABLE PARALLELPERIOD NEXTMONTH TOTALMTD TOTALQTD MEDIAN MEDIANX PERCENTILE.INC STDEV.P STDEV.S SEARCH FIND LEFT RIGHT MID LEN UPPER LOWER SUBSTITUTE TODAY NOW WEEKDAY WEEKNUM PRODUCT CEILING FLOOR LASTNONBLANK FIRSTNONBLANK CONTAINS GROUPBY SELECTCOLUMNS PARALLELPERIOD VAR.P LN EXP POWER'.split(' '));
 

@@ -1,12 +1,43 @@
-// Writes files that are derived from content/: DAX scripts and the report theme. Run: node scripts/build_resources.mjs [--out DIR]
-import fs from 'node:fs'; import path from 'node:path';
+// Writes everything that is derived from content/: DAX scripts, import code, theme, templates, answer keys and project packs.
+// Run: node scripts/build_resources.mjs [--out DIR]   (DIR gets the same folder layout as the repository)
+import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
 import { MEASURES, INV_MEASURES, quoted } from '../content/measures.js';
-const i = process.argv.indexOf('--out'), out = i > 0 ? process.argv[i + 1] : new URL('../datasets/powerbi/', import.meta.url).pathname;
-fs.mkdirSync(out, { recursive: true });
-const write = (f, s) => fs.writeFileSync(path.join(out, f), s);
+import { PROJECTS, MEMO, DESIGN_RULES } from '../content/projects.js';
+import { importM, PARAM_M, PLANT_QUERIES, INV_QUERIES, DICT } from '../content/dictionary.js';
+import { formatValue } from '../src/engine/dax.js';
+const ROOT = fileURLToPath(new URL('../', import.meta.url)), i = process.argv.indexOf('--out'), OUT = i > 0 ? path.resolve(process.argv[i + 1]) : ROOT;
+const read = f => fs.readFileSync(path.join(ROOT, f), 'utf8'), put = (f, s) => { const x = path.join(OUT, f); fs.mkdirSync(path.dirname(x), { recursive: true }); fs.writeFileSync(x, s); return s; };
+const write = (f, s) => put('datasets/powerbi/' + f, s);
 const script = (ms, title, evalText) => `// Power BI Learning Lab: ${title}\n// Paste this into DAX query view, choose Run, then choose "Update model with changes".\n// Table and column names must match the course model. The /// lines become measure descriptions.\n// Not executed in Power BI Desktop by the course author. Formulas were calculated with the course engine only.\nDEFINE\n${ms.map(m => `    /// ${m.note}\n    MEASURE '${m.table}'[${m.name}] =\n${quoted(m.f).split('\n').map(l => '        ' + l).join('\n')}`).join('\n\n')}\n\n${evalText}\n`;
 write('plant_measures.dax', script(MEASURES, 'plant model measures', "EVALUATE\nSUMMARIZECOLUMNS(\n    'Line'[LineName],\n    \"Good Units\", [Good Units],\n    \"Downtime Minutes\", [Downtime Minutes],\n    \"OEE\", [OEE]\n)"));
 write('inventory_measures.dax', script(INV_MEASURES, 'inventory and delivery model measures', "EVALUATE\nSUMMARIZECOLUMNS(\n    'Warehouse'[WarehouseName],\n    \"On Hand\", [On Hand],\n    \"On Time %\", [On Time %],\n    \"Late Lines\", [Late Lines]\n)"));
 const ink = '#13212D', text = (size, w) => ({ fontSize: size, fontFace: w ? 'Segoe UI Semibold' : 'Segoe UI', color: ink });
 write('plant-theme.json', JSON.stringify({ name: 'Learning Lab Plant', dataColors: ['#1F6FB5', '#D97706', '#0F9D7A', '#6B7C89', '#7A4FA3', '#A3341F'], background: '#FFFFFF', foreground: ink, tableAccent: '#1F6FB5', good: '#0F9D7A', neutral: '#6B7C89', bad: '#A3341F', textClasses: { callout: text(28, 1), title: text(14, 1), header: text(12, 1), label: text(12) } }, null, 2) + '\n');
-console.log('Wrote resources to', out);
+const files = JSON.parse(read('datasets/manifest.json')).files;
+const imports = (qs, name) => `// Power BI Learning Lab: import code for the ${name}\n// 1. Create a Text parameter named DataFolder. Its value is the full path of the datasets folder.\n// 2. For each block: New Source > Blank Query > Advanced Editor, paste, and use the name above the block.\n// Not executed in Power BI Desktop by the course author.\n\n// ===== DataFolder =====\n${PARAM_M}\n\n${qs.map(([n, f]) => `// ===== ${n} =====\n${importM(f, files[f].columns)}`).join('\n\n')}\n`;
+write('import_queries.m.txt', imports([...PLANT_QUERIES, ...INV_QUERIES.filter(([n]) => !['Product', 'Calendar'].includes(n))], 'plant, orders and stock models'));
+
+/* ---- project documents ---- */
+const ref = JSON.parse(read('solutions/reference_values.json')), at = p => p.split('.').reduce((a, k) => a[k], ref), clean = s => s.replace(/«([^»]*)»/g, '`$1`');
+const ul = a => a.map(x => '- ' + clean(x)).join('\n'), ol = a => a.map((x, n) => `${n + 1}. ${clean(x)}`).join('\n'), tbl = (hd, rs) => `| ${hd.join(' | ')} |\n| ${hd.map(() => '---').join(' | ')} |\n${rs.map(r => `| ${r.map(c => clean(String(c)).replace(/\|/g, '/')).join(' | ')} |`).join('\n')}`;
+const ALL = Object.fromEntries([...MEASURES, ...INV_MEASURES].map(m => [m.name, m])), foot = '\n\n---\nPower BI Learning Lab. Simulated data. Not run in Power BI Desktop by the course author.\n';
+put('projects/decision-memo-template.md', MEMO);
+const docs = p => ({
+  'README.md': `# ${p.title}\n\n${p.summary}\n\n**Level:** ${p.level}. **Time:** ${p.hours}. **Best after:** ${p.after}.\n\n## Start here\n\n1. Unzip this folder, for example to \`C:\\PowerBI-Learning-Lab\\${p.id}\`.\n2. Read \`1-brief.md\`.\n3. Load the CSV files from \`datasets\` in Power BI Desktop. \`import_queries.m.txt\` has the same steps as code.\n4. Create the measures (\`measures.dax\`), then build the report with \`3-build-guide.md\`.\n5. Compare your totals in the app, on the tab "Check your work".\n\nThis pack has no finished .pbix file. You build the report yourself. ${p.limit}${foot}`,
+  '1-brief.md': `# Stakeholder brief: ${p.title}\n\n**Question:** ${p.question}\n\n**For:** ${p.brief.who}  \n**Meeting:** ${p.brief.meeting}\n\n${p.brief.text}\n\n## What they need\n\n${ul(p.brief.needs)}\n\n## Limits\n\n${ul(p.brief.limits)}\n\n## Tasks\n\n${p.tasks.map(t => '- [ ] ' + t).join('\n')}${foot}`,
+  '2-model-and-kpis.md': `# Data model and KPIs\n\n## Files\n\n${tbl(['File', 'Rows', 'One row is'], p.files.map(f => [f, files[f].rows, files[f].about]))}\n\n## Model\n\n${p.stars.map(s => `- **${s.fact.t}** (${s.fact.k}) connects to ${s.dims.map(d => `${d.t} by ${d.k}`).join(', ')}. ${s.cap}`).join('\n')}\n${ul(p.modelNotes)}\n\n## KPI definitions\n\n${tbl(['KPI', 'Definition', 'Unit', 'Note'], p.kpis)}\n\n## Columns\n\n${p.files.map(f => `**${f}**\n\n${tbl(['Column', 'Type', 'Meaning'], files[f].columns.map(c => [c, ...DICT[c]]))}`).join('\n\n')}${foot}`,
+  '3-build-guide.md': `# Build guide for Power BI Desktop\n\n${ol(p.build.map(([s, e]) => s + (e ? ` *Expected: ${e}*` : '')))}\n\n## Wireframe\n\n${p.pages.map(g => `**${g.title}.** ${g.q}\n\n${ul(g.wire.map(w => w[0]))}`).join('\n\n')}\n\n## Chart choices\n\n${ul(p.charts)}\n\n## Design rules\n\n${ul(DESIGN_RULES)}${foot}`,
+  '4-present.md': `# Present the project\n\n## Rubric\n\n${tbl(['Area', 'Needs work', 'Good', 'Strong'], p.rubric)}\n\n## Interview walkthrough, 90 seconds\n\nThis is an example with the reference results. Use your own words and numbers.\n\n${tbl(['Time', 'Part', 'Example'], p.walkthrough)}\n\n## Screenshots\n\n${p.shots.map(x => '- [ ] ' + x).join('\n')}\n\n## Resume bullets\n\nReplace the numbers with your own.\n\n${ul(p.resume)}\n\n${p.limit}${foot}`,
+});
+const key = p => `# Answer key: ${p.title}\n\nOpen this file after your own attempt.\n\n## Control totals\n\nCalculated from the CSV files by \`scripts/verify_data.py\` and again by the course engine. These are not Power BI Desktop outputs.\n\n${tbl(['Check', 'Reference value'], p.recon.map(x => [x.label, formatValue(at(x.ref), x.fmt)]))}\n\n## Findings\n\n${ol(p.findings)}\n\n## Sample recommendation\n\n${clean(p.decision)}\n\n## Other good answers\n\n${p.alternatives}\n\n## Still to verify in Power BI Desktop\n\n- All measures return the control totals above.\n- Relationships are detected or created with the right direction.\n- Drillthrough, slicers, reset button and edit interactions work as described.\n${foot}`;
+
+/* ---- small deterministic zip writer: fixed date, sorted names ---- */
+function zip(entries) { const parts = [], dir = []; let off = 0; const D = ((2026 - 1980) << 9) | (1 << 5) | 1;
+  for (const [name, data] of entries) { const raw = Buffer.from(data), z = zlib.deflateRawSync(raw, { level: 9 }), n = Buffer.from(name), hd = Buffer.alloc(30); hd.writeUInt32LE(0x04034b50, 0); hd.writeUInt16LE(20, 4); hd.writeUInt16LE(0x0800, 6); hd.writeUInt16LE(8, 8); hd.writeUInt16LE(0, 10); hd.writeUInt16LE(D, 12); hd.writeUInt32LE(zlib.crc32(raw), 14); hd.writeUInt32LE(z.length, 18); hd.writeUInt32LE(raw.length, 22); hd.writeUInt16LE(n.length, 26);
+    const c = Buffer.alloc(46); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 4); hd.copy(c, 6, 4, 30); c.writeUInt32LE(off, 42); parts.push(hd, n, z); dir.push(c, n); off += 30 + n.length + z.length; }
+  const d = Buffer.concat(dir), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(entries.length, 8); e.writeUInt16LE(entries.length, 10); e.writeUInt32LE(d.length, 12); e.writeUInt32LE(off, 16); return Buffer.concat([...parts, d, e]); }
+for (const p of PROJECTS) { const D = docs(p); for (const [f, s] of Object.entries(D)) put(`projects/${p.id}/${f}`, s); put(`solutions/${p.id}.md`, key(p));
+  const qs = (p.model === 'plant' ? PLANT_QUERIES : INV_QUERIES).filter(([, f]) => p.files.includes(f)), ms = p.measures.map(n => ALL[n]);
+  const E = { ...D, 'decision-memo-template.md': MEMO, 'plant-theme.json': fs.readFileSync(path.join(OUT, 'datasets/powerbi/plant-theme.json')), 'import_queries.m.txt': imports(qs, p.title + ' project'), 'measures.dax': script(ms, p.title + ' measures', `EVALUATE\nROW(\n${ms.slice(0, 4).map(m => `    "${m.name}", [${m.name}]`).join(',\n')}\n)`), ...Object.fromEntries(p.files.map(f => ['datasets/' + f, fs.readFileSync(path.join(ROOT, 'datasets', f))])) };
+  put(`projects/packs/${p.id}.zip`, zip(Object.entries(E).sort(([a], [b]) => a < b ? -1 : 1).map(([n, d]) => [`${p.id}/${n}`, d]))); }
+console.log('Wrote resources, templates, answer keys and project packs to', OUT);

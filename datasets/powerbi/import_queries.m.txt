@@ -1,0 +1,329 @@
+// Power BI Learning Lab: import code for the plant, orders and stock models
+// 1. Create a Text parameter named DataFolder. Its value is the full path of the datasets folder.
+// 2. For each block: New Source > Blank Query > Advanced Editor, paste, and use the name above the block.
+// Not executed in Power BI Desktop by the course author.
+
+// ===== DataFolder =====
+"C:\PowerBI-Learning-Lab\datasets" meta [ IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true ]
+
+// ===== Production =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\core\production.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "RunID", type text },
+            { "Date", type date },
+            { "LineID", type text },
+            { "ShiftID", type text },
+            { "ProductID", type text },
+            { "PlannedMinutes", Int64.Type },
+            { "DowntimeMinutes", Int64.Type },
+            { "RunMinutes", Int64.Type },
+            { "ProducedUnits", Int64.Type },
+            { "DefectiveUnits", Int64.Type },
+            { "GoodUnits", Int64.Type }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Downtime =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\core\downtime.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "EventID", type text },
+            { "RunID", type text },
+            { "Date", type date },
+            { "LineID", type text },
+            { "ShiftID", type text },
+            { "ProductID", type text },
+            { "ReasonID", type text },
+            { "DurationMinutes", Int64.Type }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Defects =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\core\defects.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "DefectID", type text },
+            { "RunID", type text },
+            { "Date", type date },
+            { "LineID", type text },
+            { "ShiftID", type text },
+            { "ProductID", type text },
+            { "DefectType", type text },
+            { "DefectiveUnits", Int64.Type }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Line =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\core\lines.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "LineID", type text },
+            { "LineName", type text },
+            { "Area", type text }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Shift =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\core\shifts.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "ShiftID", type text },
+            { "ShiftName", type text },
+            { "StartTime", type time }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Product =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\core\products.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "ProductID", type text },
+            { "ProductName", type text },
+            { "Family", type text },
+            { "IdealCycleMin", type number },
+            { "UnitCost", type number }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Reason =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\core\reasons.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "ReasonID", type text },
+            { "Reason", type text },
+            { "Category", type text }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Calendar =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\core\calendar.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "Date", type date },
+            { "Year", Int64.Type },
+            { "Quarter", type text },
+            { "MonthNumber", Int64.Type },
+            { "Month", type text },
+            { "YearMonth", Int64.Type },
+            { "MonthStart", type date },
+            { "WeekdayNumber", Int64.Type },
+            { "Weekday", type text },
+            { "IsWeekend", type text }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Target =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\core\targets.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "MonthStart", type date },
+            { "LineID", type text },
+            { "TargetGoodUnits", Int64.Type },
+            { "TargetDefectRate", type number }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== UserLines =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\core\user_lines.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "UserEmail", type text },
+            { "LineID", type text }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Snapshot =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\inventory\inventory_snapshots.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "SnapshotDate", type date },
+            { "ProductID", type text },
+            { "WarehouseID", type text },
+            { "OnHandUnits", Int64.Type },
+            { "SafetyStockUnits", Int64.Type },
+            { "AvgDailyDemand", type number }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== OrderLine =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\inventory\order_lines.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "OrderLineID", type text },
+            { "OrderID", type text },
+            { "OrderDate", type date },
+            { "CustomerID", type text },
+            { "ProductID", type text },
+            { "WarehouseID", type text },
+            { "OrderedUnits", Int64.Type },
+            { "PromisedDate", type date }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Shipment =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\inventory\shipments.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "ShipmentID", type text },
+            { "OrderLineID", type text },
+            { "ShipDate", type date },
+            { "DeliveredDate", type date },
+            { "ShippedUnits", Int64.Type }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Customer =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\inventory\customers.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "CustomerID", type text },
+            { "CustomerName", type text },
+            { "Region", type text }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"
+
+// ===== Warehouse =====
+let
+    Source = Csv.Document(
+        File.Contents( DataFolder & "\inventory\warehouses.csv" ),
+        [ Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv ]
+    ),
+    #"Promoted Headers" = Table.PromoteHeaders( Source, [ PromoteAllScalars = true ] ),
+    #"Changed Type" = Table.TransformColumnTypes(
+        #"Promoted Headers",
+        {
+            { "WarehouseID", type text },
+            { "WarehouseName", type text },
+            { "Region", type text }
+        },
+        "en-US"
+    )
+in
+    #"Changed Type"

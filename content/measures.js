@@ -20,6 +20,7 @@ M('OEE', 'Production', 'DIVIDE( [Ideal Minutes Good], [Planned Minutes] )', 'Ide
 M('Defect Rate', 'Production', 'DIVIDE( [Defective Units], [Total Units] )', 'Weighted: total defects over total units.', '0.00%'),
 M('Speed Loss Minutes', 'Production', '[Run Minutes] - [Ideal Minutes Produced]', 'Run time not explained by ideal speed.'),
 M('Quality Loss Minutes', 'Production', '[Ideal Minutes Produced] - [Ideal Minutes Good]', 'Ideal time spent on units that failed.'),
+M('Lost Minutes', 'Production', '[Downtime Minutes] + [Speed Loss Minutes] + [Quality Loss Minutes]', 'All three OEE losses in minutes. Equals planned minutes minus ideal minutes of good units.'),
 M('Runs', 'Production', 'COUNTROWS( Production )', 'Number of production runs.'),
 M('Event Minutes', 'Downtime', 'SUM( Downtime[DurationMinutes] )', 'Stopped minutes from the event log. Reconciles to Downtime Minutes.'),
 M('Stops', 'Downtime', 'COUNTROWS( Downtime )', 'Number of downtime events.'),
@@ -35,6 +36,8 @@ M('Good Units PY', 'Production', "CALCULATE( [Good Units], SAMEPERIODLASTYEAR( '
 M('Good Units YoY %', 'Production', 'DIVIDE( [Good Units] - [Good Units PY], [Good Units PY] )', 'Growth against last year.', '0.0%'),
 M('Good Units YTD', 'Production', "TOTALYTD( [Good Units], 'Calendar'[Date] )", 'Running total from 1 January.'),
 M('Defect Rate R3M', 'Production', "CALCULATE(\n    [Defect Rate],\n    DATESINPERIOD( 'Calendar'[Date], MAX( 'Calendar'[Date] ), -3, MONTH )\n)", 'Three-month weighted defect rate.', '0.00%'),
+M('Defect Rate PY', 'Production', "CALCULATE( [Defect Rate], SAMEPERIODLASTYEAR( 'Calendar'[Date] ) )", 'Defect rate of the same period last year.', '0.00%'),
+M('Reliable Defect Rate', 'Production', 'IF( [Total Units] >= 5000, [Defect Rate] )', 'Defect rate, blank below 5,000 units, because small volumes jump by chance.', '0.00%'),
 ];
 export const INV_TABLES = { Snapshot: 'inventory/inventory_snapshots.csv', OrderLine: 'inventory/order_lines.csv', Shipment: 'inventory/shipments.csv', Customer: 'inventory/customers.csv', Warehouse: 'inventory/warehouses.csv', Product: 'core/products.csv', Calendar: 'core/calendar.csv' };
 export const INV_RELS = [{ from: 'Snapshot[SnapshotDate]', to: 'Calendar[Date]' }, { from: 'Snapshot[ProductID]', to: 'Product[ProductID]' }, { from: 'Snapshot[WarehouseID]', to: 'Warehouse[WarehouseID]' }, { from: 'OrderLine[PromisedDate]', to: 'Calendar[Date]' }, { from: 'OrderLine[ProductID]', to: 'Product[ProductID]' }, { from: 'OrderLine[WarehouseID]', to: 'Warehouse[WarehouseID]' }, { from: 'OrderLine[CustomerID]', to: 'Customer[CustomerID]' }, { from: 'Shipment[OrderLineID]', to: 'OrderLine[OrderLineID]' }];
@@ -45,11 +48,13 @@ M('On Hand', 'Snapshot', "CALCULATE( SUM( Snapshot[OnHandUnits] ), LASTDATE( Sna
 M('Daily Demand', 'Snapshot', "CALCULATE( SUM( Snapshot[AvgDailyDemand] ), LASTDATE( Snapshot[SnapshotDate] ) )", 'Average units needed per day at the last snapshot.', '#,0.0'),
 M('Days of Cover', 'Snapshot', 'DIVIDE( [On Hand], [Daily Demand] )', 'How long stock lasts without new supply.', '0.0'),
 M('Items Below Safety', 'Snapshot', "CALCULATE(\n    COUNTROWS( FILTER( Snapshot, Snapshot[OnHandUnits] < Snapshot[SafetyStockUnits] ) ),\n    LASTDATE( Snapshot[SnapshotDate] )\n) + 0", 'Product and warehouse pairs under safety stock at the last snapshot.'),
+M('Lowest Days of Cover', 'Snapshot', "CALCULATE(\n    MINX( Snapshot, DIVIDE( Snapshot[OnHandUnits], Snapshot[AvgDailyDemand] ) ),\n    LASTDATE( Snapshot[SnapshotDate] )\n)", 'The shortest cover of any item at the last snapshot. The average hides this item.', '0.0'),
 M('Order Lines', 'OrderLine', 'COUNTROWS( OrderLine )', 'All order lines.'),
 M('Eligible Lines', 'OrderLine', `CALCULATE( COUNTROWS( OrderLine ), KEEPFILTERS( OrderLine[PromisedDate] <= ${ASOF} ) )`, 'On-time denominator: lines promised on or before the as-of date.'),
 M('On Time Lines', 'OrderLine', `COUNTROWS(\n    FILTER(\n        OrderLine,\n        VAR Promise = OrderLine[PromisedDate]\n        VAR Arrived =\n            SUMX(\n                FILTER( RELATEDTABLE( Shipment ), NOT ISBLANK( Shipment[DeliveredDate] ) && Shipment[DeliveredDate] <= Promise ),\n                Shipment[ShippedUnits]\n            )\n        RETURN\n            Promise <= ${ASOF} && Arrived >= OrderLine[OrderedUnits]\n    )\n)`, 'Lines fully delivered by the promised date.'),
 M('On Time %', 'OrderLine', 'DIVIDE( [On Time Lines], [Eligible Lines] )', 'On-time in full, by line.', '0.0%'),
 M('Late Lines', 'OrderLine', '[Eligible Lines] - [On Time Lines]', 'Eligible lines that missed the promise, including partial and missing shipments.'),
+M('Open Late Lines', 'OrderLine', `COUNTROWS(\n    FILTER(\n        OrderLine,\n        VAR Arrived =\n            SUMX(\n                FILTER( RELATEDTABLE( Shipment ), NOT ISBLANK( Shipment[DeliveredDate] ) && Shipment[DeliveredDate] <= ${ASOF} ),\n                Shipment[ShippedUnits]\n            )\n        RETURN\n            OrderLine[PromisedDate] <= ${ASOF} && Arrived < OrderLine[OrderedUnits]\n    )\n)`, 'Lines past the promise that are still not complete on the as-of date.'),
 M('Ordered Units', 'OrderLine', 'SUM( OrderLine[OrderedUnits] )', 'Units ordered.'),
 M('Delivered Units', 'Shipment', 'CALCULATE( SUM( Shipment[ShippedUnits] ), NOT ISBLANK( Shipment[DeliveredDate] ) )', 'Units that reached the customer.'),
 ];

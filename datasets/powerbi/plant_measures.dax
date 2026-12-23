@@ -63,6 +63,10 @@ DEFINE
     MEASURE 'Production'[Quality Loss Minutes] =
         [Ideal Minutes Produced] - [Ideal Minutes Good]
 
+    /// All three OEE losses in minutes. Equals planned minutes minus ideal minutes of good units.
+    MEASURE 'Production'[Lost Minutes] =
+        [Downtime Minutes] + [Speed Loss Minutes] + [Quality Loss Minutes]
+
     /// Number of production runs.
     MEASURE 'Production'[Runs] =
         COUNTROWS( Production )
@@ -132,6 +136,14 @@ DEFINE
             [Defect Rate],
             DATESINPERIOD( 'Calendar'[Date], MAX( 'Calendar'[Date] ), -3, MONTH )
         )
+
+    /// Defect rate of the same period last year.
+    MEASURE 'Production'[Defect Rate PY] =
+        CALCULATE( [Defect Rate], SAMEPERIODLASTYEAR( 'Calendar'[Date] ) )
+
+    /// Defect rate, blank below 5,000 units, because small volumes jump by chance.
+    MEASURE 'Production'[Reliable Defect Rate] =
+        IF( [Total Units] >= 5000, [Defect Rate] )
 
 EVALUATE
 SUMMARIZECOLUMNS(

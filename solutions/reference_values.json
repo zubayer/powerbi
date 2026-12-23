@@ -1,0 +1,1106 @@
+{
+ "about": "Calculated from the raw CSV files by scripts/verify_data.py (Python). Not produced by Power BI Desktop. Compare your own Desktop results with these values.",
+ "asOfDate": "2025-12-31",
+ "manufacturing": {
+  "allDates": {
+   "runs": 8763,
+   "units": 5435933,
+   "goodUnits": 5318287,
+   "defectiveUnits": 117646,
+   "defectRate": 0.021642,
+   "plannedMinutes": 3132000,
+   "downtimeMinutes": 302891,
+   "speedLossMinutes": 274203.9,
+   "qualityLossMinutes": 56736.9,
+   "availability": 0.903292,
+   "performance": 0.903078,
+   "qualityTimeWeighted": 0.977793,
+   "oee": 0.797627
+  },
+  "2024": {
+   "runs": 4398,
+   "units": 2723881,
+   "goodUnits": 2666685,
+   "defectiveUnits": 57196,
+   "defectRate": 0.020998,
+   "plannedMinutes": 1567200,
+   "downtimeMinutes": 152483,
+   "speedLossMinutes": 137729.7,
+   "qualityLossMinutes": 27673.7,
+   "availability": 0.902704,
+   "performance": 0.902645,
+   "qualityTimeWeighted": 0.978329,
+   "oee": 0.797163
+  },
+  "2025": {
+   "runs": 4365,
+   "units": 2712052,
+   "goodUnits": 2651602,
+   "defectiveUnits": 60450,
+   "defectRate": 0.022289,
+   "plannedMinutes": 1564800,
+   "downtimeMinutes": 150408,
+   "speedLossMinutes": 136474.2,
+   "qualityLossMinutes": 29063.2,
+   "availability": 0.90388,
+   "performance": 0.90351,
+   "qualityTimeWeighted": 0.977257,
+   "oee": 0.798092
+  },
+  "byLine2025": {
+   "Line 1 Moulding": {
+    "runs": 1079,
+    "units": 615818,
+    "goodUnits": 602689,
+    "defectiveUnits": 13129,
+    "defectRate": 0.02132,
+    "plannedMinutes": 391680,
+    "downtimeMinutes": 35328,
+    "speedLossMinutes": 29271.7,
+    "qualityLossMinutes": 7041.1,
+    "availability": 0.909804,
+    "performance": 0.917857,
+    "qualityTimeWeighted": 0.978473,
+    "oee": 0.817094,
+    "targetUnits": 625100
+   },
+   "Line 2 Machining": {
+    "runs": 1101,
+    "units": 760479,
+    "goodUnits": 741221,
+    "defectiveUnits": 19258,
+    "defectRate": 0.025324,
+    "plannedMinutes": 389280,
+    "downtimeMinutes": 37961,
+    "speedLossMinutes": 29953.9,
+    "qualityLossMinutes": 8386.9,
+    "availability": 0.902484,
+    "performance": 0.914739,
+    "qualityTimeWeighted": 0.973902,
+    "oee": 0.803992,
+    "targetUnits": 750500
+   },
+   "Line 3 Assembly": {
+    "runs": 1099,
+    "units": 550585,
+    "goodUnits": 539421,
+    "defectiveUnits": 11164,
+    "defectRate": 0.020277,
+    "plannedMinutes": 392160,
+    "downtimeMinutes": 45257,
+    "speedLossMinutes": 29174.0,
+    "qualityLossMinutes": 6524.6,
+    "availability": 0.884596,
+    "performance": 0.915902,
+    "qualityTimeWeighted": 0.979465,
+    "oee": 0.793565,
+    "targetUnits": 553900
+   },
+   "Line 4 Packaging": {
+    "runs": 1086,
+    "units": 785170,
+    "goodUnits": 768271,
+    "defectiveUnits": 16899,
+    "defectRate": 0.021523,
+    "plannedMinutes": 391680,
+    "downtimeMinutes": 31862,
+    "speedLossMinutes": 48074.6,
+    "qualityLossMinutes": 7110.6,
+    "availability": 0.918653,
+    "performance": 0.866392,
+    "qualityTimeWeighted": 0.977191,
+    "oee": 0.777759,
+    "targetUnits": 776500
+   }
+  },
+  "byShift2025": {
+   "Day": {
+    "runs": 1644,
+    "units": 1026484,
+    "goodUnits": 1004775,
+    "defectiveUnits": 21709,
+    "defectRate": 0.021149,
+    "plannedMinutes": 589920,
+    "downtimeMinutes": 56207,
+    "speedLossMinutes": 47244.7,
+    "qualityLossMinutes": 10466.7,
+    "availability": 0.904721,
+    "performance": 0.911479,
+    "qualityTimeWeighted": 0.978484,
+    "oee": 0.806892
+   },
+   "Evening": {
+    "runs": 1366,
+    "units": 849013,
+    "goodUnits": 830844,
+    "defectiveUnits": 18169,
+    "defectRate": 0.0214,
+    "plannedMinutes": 486720,
+    "downtimeMinutes": 45357,
+    "speedLossMinutes": 40107.1,
+    "qualityLossMinutes": 8777.3,
+    "availability": 0.906811,
+    "performance": 0.909129,
+    "qualityTimeWeighted": 0.978125,
+    "oee": 0.806375
+   },
+   "Night": {
+    "runs": 1355,
+    "units": 836555,
+    "goodUnits": 815983,
+    "defectiveUnits": 20572,
+    "defectRate": 0.024591,
+    "plannedMinutes": 488160,
+    "downtimeMinutes": 48844,
+    "speedLossMinutes": 49122.4,
+    "qualityLossMinutes": 9819.2,
+    "availability": 0.899943,
+    "performance": 0.888184,
+    "qualityTimeWeighted": 0.974835,
+    "oee": 0.7792
+   }
+  },
+  "byMonth": {
+   "2024-01": {
+    "goodUnits": 226819,
+    "oee": 0.801297,
+    "defectRate": 0.020339,
+    "targetUnits": 231400
+   },
+   "2024-02": {
+    "goodUnits": 213447,
+    "oee": 0.804887,
+    "defectRate": 0.021132,
+    "targetUnits": 218700
+   },
+   "2024-03": {
+    "goodUnits": 223069,
+    "oee": 0.80426,
+    "defectRate": 0.021017,
+    "targetUnits": 231900
+   },
+   "2024-04": {
+    "goodUnits": 217552,
+    "oee": 0.793405,
+    "defectRate": 0.021112,
+    "targetUnits": 227200
+   },
+   "2024-05": {
+    "goodUnits": 240030,
+    "oee": 0.801983,
+    "defectRate": 0.020629,
+    "targetUnits": 248800
+   },
+   "2024-06": {
+    "goodUnits": 205522,
+    "oee": 0.786813,
+    "defectRate": 0.021207,
+    "targetUnits": 202600
+   },
+   "2024-07": {
+    "goodUnits": 237916,
+    "oee": 0.801816,
+    "defectRate": 0.020365,
+    "targetUnits": 238800
+   },
+   "2024-08": {
+    "goodUnits": 228644,
+    "oee": 0.792457,
+    "defectRate": 0.021153,
+    "targetUnits": 237800
+   },
+   "2024-09": {
+    "goodUnits": 220038,
+    "oee": 0.799568,
+    "defectRate": 0.021253,
+    "targetUnits": 223000
+   },
+   "2024-10": {
+    "goodUnits": 230683,
+    "oee": 0.787528,
+    "defectRate": 0.021514,
+    "targetUnits": 235300
+   },
+   "2024-11": {
+    "goodUnits": 214193,
+    "oee": 0.798265,
+    "defectRate": 0.021302,
+    "targetUnits": 216500
+   },
+   "2024-12": {
+    "goodUnits": 208772,
+    "oee": 0.793638,
+    "defectRate": 0.021054,
+    "targetUnits": 212800
+   },
+   "2025-01": {
+    "goodUnits": 225205,
+    "oee": 0.795689,
+    "defectRate": 0.021073,
+    "targetUnits": 237900
+   },
+   "2025-02": {
+    "goodUnits": 205675,
+    "oee": 0.80637,
+    "defectRate": 0.020847,
+    "targetUnits": 217700
+   },
+   "2025-03": {
+    "goodUnits": 226977,
+    "oee": 0.804414,
+    "defectRate": 0.020405,
+    "targetUnits": 233700
+   },
+   "2025-04": {
+    "goodUnits": 221541,
+    "oee": 0.802433,
+    "defectRate": 0.020813,
+    "targetUnits": 230600
+   },
+   "2025-05": {
+    "goodUnits": 220495,
+    "oee": 0.791508,
+    "defectRate": 0.02246,
+    "targetUnits": 217300
+   },
+   "2025-06": {
+    "goodUnits": 214198,
+    "oee": 0.802415,
+    "defectRate": 0.021051,
+    "targetUnits": 211500
+   },
+   "2025-07": {
+    "goodUnits": 236369,
+    "oee": 0.797044,
+    "defectRate": 0.021797,
+    "targetUnits": 241800
+   },
+   "2025-08": {
+    "goodUnits": 220662,
+    "oee": 0.794165,
+    "defectRate": 0.022889,
+    "targetUnits": 225800
+   },
+   "2025-09": {
+    "goodUnits": 221423,
+    "oee": 0.798036,
+    "defectRate": 0.022683,
+    "targetUnits": 218000
+   },
+   "2025-10": {
+    "goodUnits": 233558,
+    "oee": 0.799547,
+    "defectRate": 0.023738,
+    "targetUnits": 240100
+   },
+   "2025-11": {
+    "goodUnits": 204456,
+    "oee": 0.792734,
+    "defectRate": 0.024644,
+    "targetUnits": 209900
+   },
+   "2025-12": {
+    "goodUnits": 221043,
+    "oee": 0.79363,
+    "defectRate": 0.025113,
+    "targetUnits": 221700
+   }
+  },
+  "reasonsAllDates": [
+   {
+    "reason": "Mechanical failure",
+    "minutes": 104312,
+    "stops": 2030,
+    "share": 0.344388,
+    "cumulative": 0.344388
+   },
+   {
+    "reason": "Changeover",
+    "minutes": 102013,
+    "stops": 4267,
+    "share": 0.336798,
+    "cumulative": 0.681186
+   },
+   {
+    "reason": "Material shortage",
+    "minutes": 24368,
+    "stops": 867,
+    "share": 0.080451,
+    "cumulative": 0.761637
+   },
+   {
+    "reason": "Minor jam",
+    "minutes": 19783,
+    "stops": 2604,
+    "share": 0.065314,
+    "cumulative": 0.826951
+   },
+   {
+    "reason": "Quality hold",
+    "minutes": 16679,
+    "stops": 649,
+    "share": 0.055066,
+    "cumulative": 0.882017
+   },
+   {
+    "reason": "Sensor fault",
+    "minutes": 14771,
+    "stops": 816,
+    "share": 0.048767,
+    "cumulative": 0.930784
+   },
+   {
+    "reason": "Operator unavailable",
+    "minutes": 13664,
+    "stops": 683,
+    "share": 0.045112,
+    "cumulative": 0.975896
+   },
+   {
+    "reason": "Planned clean overrun",
+    "minutes": 7301,
+    "stops": 604,
+    "share": 0.024104,
+    "cumulative": 1.0
+   }
+  ],
+  "reasons2025": [
+   {
+    "reason": "Mechanical failure",
+    "minutes": 51306,
+    "stops": 999,
+    "share": 0.341112,
+    "cumulative": 0.341112
+   },
+   {
+    "reason": "Changeover",
+    "minutes": 51293,
+    "stops": 2156,
+    "share": 0.341026,
+    "cumulative": 0.682138
+   },
+   {
+    "reason": "Material shortage",
+    "minutes": 11790,
+    "stops": 419,
+    "share": 0.078387,
+    "cumulative": 0.760525
+   },
+   {
+    "reason": "Minor jam",
+    "minutes": 9798,
+    "stops": 1280,
+    "share": 0.065143,
+    "cumulative": 0.825668
+   },
+   {
+    "reason": "Quality hold",
+    "minutes": 8455,
+    "stops": 328,
+    "share": 0.056214,
+    "cumulative": 0.881881
+   },
+   {
+    "reason": "Operator unavailable",
+    "minutes": 7151,
+    "stops": 353,
+    "share": 0.047544,
+    "cumulative": 0.929425
+   },
+   {
+    "reason": "Sensor fault",
+    "minutes": 6972,
+    "stops": 395,
+    "share": 0.046354,
+    "cumulative": 0.975779
+   },
+   {
+    "reason": "Planned clean overrun",
+    "minutes": 3643,
+    "stops": 300,
+    "share": 0.024221,
+    "cumulative": 1.0
+   }
+  ],
+  "reasonsLine3Assembly2025": [
+   {
+    "reason": "Mechanical failure",
+    "minutes": 23488,
+    "stops": 423,
+    "share": 0.518992,
+    "cumulative": 0.518992
+   },
+   {
+    "reason": "Changeover",
+    "minutes": 11940,
+    "stops": 505,
+    "share": 0.263827,
+    "cumulative": 0.782818
+   },
+   {
+    "reason": "Material shortage",
+    "minutes": 2542,
+    "stops": 90,
+    "share": 0.056168,
+    "cumulative": 0.838986
+   },
+   {
+    "reason": "Minor jam",
+    "minutes": 1905,
+    "stops": 251,
+    "share": 0.042093,
+    "cumulative": 0.881079
+   },
+   {
+    "reason": "Sensor fault",
+    "minutes": 1723,
+    "stops": 98,
+    "share": 0.038071,
+    "cumulative": 0.919151
+   },
+   {
+    "reason": "Quality hold",
+    "minutes": 1620,
+    "stops": 63,
+    "share": 0.035796,
+    "cumulative": 0.954946
+   },
+   {
+    "reason": "Operator unavailable",
+    "minutes": 1435,
+    "stops": 71,
+    "share": 0.031708,
+    "cumulative": 0.986654
+   },
+   {
+    "reason": "Planned clean overrun",
+    "minutes": 604,
+    "stops": 49,
+    "share": 0.013346,
+    "cumulative": 1.0
+   }
+  ],
+  "line3MechanicalByShift2025": {
+   "Day": 8218,
+   "Evening": 6258,
+   "Night": 9012
+  },
+  "scenarioLine3Mechanical25Percent": {
+   "about": "Assumption: 25% fewer mechanical failure minutes, and the recovered time runs at the average 2025 output.",
+   "minutes": 5872.0,
+   "goodUnitsPerRunMinute": 1.555,
+   "goodUnits": 9131
+  },
+  "mechanicalByLine2025": {
+   "Line 1 Moulding": 9172,
+   "Line 2 Machining": 10790,
+   "Line 3 Assembly": 23488,
+   "Line 4 Packaging": 7856
+  }
+ },
+ "quality": {
+  "rate2024": 0.020998,
+  "rate2025": 0.022289,
+  "averageOfRunRates2025Wrong": 0.022776,
+  "byMonth2025": {
+   "2025-01": 0.021073,
+   "2025-02": 0.020847,
+   "2025-03": 0.020405,
+   "2025-04": 0.020813,
+   "2025-05": 0.02246,
+   "2025-06": 0.021051,
+   "2025-07": 0.021797,
+   "2025-08": 0.022889,
+   "2025-09": 0.022683,
+   "2025-10": 0.023738,
+   "2025-11": 0.024644,
+   "2025-12": 0.025113
+  },
+  "byProduct2025": {
+   "Pump Housing": {
+    "units": 415708,
+    "defectiveUnits": 8805,
+    "rate": 0.021181
+   },
+   "Valve Body": {
+    "units": 354235,
+    "defectiveUnits": 8950,
+    "rate": 0.025266
+   },
+   "Bearing Cap": {
+    "units": 707051,
+    "defectiveUnits": 9993,
+    "rate": 0.014133
+   },
+   "Drive Shaft": {
+    "units": 274079,
+    "defectiveUnits": 6135,
+    "rate": 0.022384
+   },
+   "Seal Plate": {
+    "units": 543452,
+    "defectiveUnits": 18987,
+    "rate": 0.034938
+   },
+   "Motor Mount": {
+    "units": 417527,
+    "defectiveUnits": 7580,
+    "rate": 0.018155
+   }
+  },
+  "sealPlateByLine2025": {
+   "Line 2 Machining": {
+    "units": 269094,
+    "defectiveUnits": 11130,
+    "rate": 0.041361
+   },
+   "Line 4 Packaging": {
+    "units": 274358,
+    "defectiveUnits": 7857,
+    "rate": 0.028638
+   }
+  },
+  "sealPlateLine2ByMonth2025": {
+   "2025-01": {
+    "units": 20668,
+    "defectiveUnits": 597,
+    "rate": 0.028885
+   },
+   "2025-02": {
+    "units": 20022,
+    "defectiveUnits": 592,
+    "rate": 0.029567
+   },
+   "2025-03": {
+    "units": 24577,
+    "defectiveUnits": 706,
+    "rate": 0.028726
+   },
+   "2025-04": {
+    "units": 18851,
+    "defectiveUnits": 569,
+    "rate": 0.030184
+   },
+   "2025-05": {
+    "units": 25598,
+    "defectiveUnits": 762,
+    "rate": 0.029768
+   },
+   "2025-06": {
+    "units": 24030,
+    "defectiveUnits": 620,
+    "rate": 0.025801
+   },
+   "2025-07": {
+    "units": 26639,
+    "defectiveUnits": 978,
+    "rate": 0.036713
+   },
+   "2025-08": {
+    "units": 29455,
+    "defectiveUnits": 1292,
+    "rate": 0.043864
+   },
+   "2025-09": {
+    "units": 22169,
+    "defectiveUnits": 1123,
+    "rate": 0.050656
+   },
+   "2025-10": {
+    "units": 21988,
+    "defectiveUnits": 1327,
+    "rate": 0.060351
+   },
+   "2025-11": {
+    "units": 16777,
+    "defectiveUnits": 1199,
+    "rate": 0.071467
+   },
+   "2025-12": {
+    "units": 18320,
+    "defectiveUnits": 1365,
+    "rate": 0.074509
+   }
+  },
+  "everythingElseByMonth2025": {
+   "2025-01": 0.020302,
+   "2025-02": 0.019928,
+   "2025-03": 0.019418,
+   "2025-04": 0.019962,
+   "2025-05": 0.021524,
+   "2025-06": 0.020465,
+   "2025-07": 0.019949,
+   "2025-08": 0.019743,
+   "2025-09": 0.019648,
+   "2025-10": 0.020032,
+   "2025-11": 0.020571,
+   "2025-12": 0.020771
+  },
+  "defectTypesSealPlateLine2": {
+   "firstHalf2025": {
+    "Contamination": 556,
+    "Dimensional": 1160,
+    "Missing feature": 491,
+    "Porosity": 616,
+    "Surface scratch": 1023
+   },
+   "secondHalf2025": {
+    "Contamination": 489,
+    "Dimensional": 5169,
+    "Missing feature": 484,
+    "Porosity": 397,
+    "Surface scratch": 745
+   }
+  },
+  "defectTypes2025": {
+   "Contamination": 8031,
+   "Dimensional": 21150,
+   "Missing feature": 7858,
+   "Porosity": 8892,
+   "Surface scratch": 14519
+  },
+  "byShift2025": {
+   "Day": {
+    "rate": 0.021149,
+    "sameProductMix": 0.021149
+   },
+   "Evening": {
+    "rate": 0.0214,
+    "sameProductMix": 0.021215
+   },
+   "Night": {
+    "rate": 0.024591,
+    "sameProductMix": 0.024822
+   }
+  },
+  "sealPlateLine2Excess": {
+   "rateFirstHalf": 0.028756,
+   "rateSecondHalf": 0.053817,
+   "extraDefectiveUnitsSecondHalf": 3392,
+   "extraUnitCost": 21369
+  },
+  "highestRunRates2025": [
+   {
+    "run": "RUN08757",
+    "units": 627,
+    "rate": 0.1244
+   },
+   {
+    "run": "RUN08175",
+    "units": 339,
+    "rate": 0.1121
+   },
+   {
+    "run": "RUN08294",
+    "units": 685,
+    "rate": 0.1066
+   },
+   {
+    "run": "RUN08263",
+    "units": 408,
+    "rate": 0.098
+   },
+   {
+    "run": "RUN08465",
+    "units": 392,
+    "rate": 0.0944
+   }
+  ]
+ },
+ "inventory": {
+  "snapshotDate": "2025-12-31",
+  "onHand": 13433,
+  "dailyDemand": 829.0,
+  "daysOfCover": 16.2039,
+  "itemsBelowSafety": 1,
+  "lowestCover": [
+   {
+    "product": "Seal Plate",
+    "warehouse": "Coastal DC",
+    "onHand": 254,
+    "safety": 331,
+    "dailyDemand": 57.0,
+    "daysOfCover": 4.46
+   },
+   {
+    "product": "Valve Body",
+    "warehouse": "Central DC",
+    "onHand": 430,
+    "safety": 290,
+    "dailyDemand": 53.0,
+    "daysOfCover": 8.11
+   },
+   {
+    "product": "Pump Housing",
+    "warehouse": "Central DC",
+    "onHand": 1156,
+    "safety": 423,
+    "dailyDemand": 80.0,
+    "daysOfCover": 14.45
+   },
+   {
+    "product": "Drive Shaft",
+    "warehouse": "Coastal DC",
+    "onHand": 662,
+    "safety": 183,
+    "dailyDemand": 45.0,
+    "daysOfCover": 14.71
+   }
+  ],
+  "highestCover": [
+   {
+    "product": "Motor Mount",
+    "warehouse": "Coastal DC",
+    "onHand": 1687,
+    "safety": 445,
+    "dailyDemand": 82.0,
+    "daysOfCover": 20.57
+   },
+   {
+    "product": "Valve Body",
+    "warehouse": "Coastal DC",
+    "onHand": 913,
+    "safety": 296,
+    "dailyDemand": 43.0,
+    "daysOfCover": 21.23
+   }
+  ],
+  "sumOverAllSnapshotsWrong": 1577619,
+  "snapshotDates": 105,
+  "datesWithItemsBelowSafety2025": 13,
+  "sealPlateCoastalBelowSafetyDates2025": 13,
+  "service": {
+   "orderLines": 1514,
+   "eligible": 1484,
+   "onTime": 1122,
+   "late": 362,
+   "onTimeRate": 0.756065
+  },
+  "statusCounts": {
+   "Complete but late": 243,
+   "Not due yet": 30,
+   "Nothing delivered": 78,
+   "On time in full": 1122,
+   "Partly delivered": 41
+  },
+  "onTimeOnlyDeliveredLinesWrong": 0.821978,
+  "byWarehouse": {
+   "Central DC": {
+    "orderLines": 733,
+    "eligible": 720,
+    "onTime": 544,
+    "late": 176,
+    "onTimeRate": 0.755556
+   },
+   "Coastal DC": {
+    "orderLines": 781,
+    "eligible": 764,
+    "onTime": 578,
+    "late": 186,
+    "onTimeRate": 0.756545
+   }
+  },
+  "byCustomer": {
+   "Alder Hydraulics": {
+    "orderLines": 220,
+    "eligible": 214,
+    "onTime": 156,
+    "late": 58,
+    "onTimeRate": 0.728972
+   },
+   "Birch Pump Co": {
+    "orderLines": 191,
+    "eligible": 188,
+    "onTime": 141,
+    "late": 47,
+    "onTimeRate": 0.75
+   },
+   "Cedar Motion": {
+    "orderLines": 196,
+    "eligible": 189,
+    "onTime": 146,
+    "late": 43,
+    "onTimeRate": 0.772487
+   },
+   "Dogwood Farms Equipment": {
+    "orderLines": 188,
+    "eligible": 180,
+    "onTime": 143,
+    "late": 37,
+    "onTimeRate": 0.794444
+   },
+   "Elm Process Systems": {
+    "orderLines": 180,
+    "eligible": 180,
+    "onTime": 138,
+    "late": 42,
+    "onTimeRate": 0.766667
+   },
+   "Fir Marine": {
+    "orderLines": 182,
+    "eligible": 180,
+    "onTime": 132,
+    "late": 48,
+    "onTimeRate": 0.733333
+   },
+   "Ginkgo Robotics Parts": {
+    "orderLines": 188,
+    "eligible": 184,
+    "onTime": 144,
+    "late": 40,
+    "onTimeRate": 0.782609
+   },
+   "Hazel Fluid Control": {
+    "orderLines": 169,
+    "eligible": 169,
+    "onTime": 122,
+    "late": 47,
+    "onTimeRate": 0.721893
+   }
+  },
+  "byProduct": {
+   "Pump Housing": {
+    "orderLines": 256,
+    "eligible": 250,
+    "onTime": 195,
+    "late": 55,
+    "onTimeRate": 0.78
+   },
+   "Valve Body": {
+    "orderLines": 237,
+    "eligible": 233,
+    "onTime": 178,
+    "late": 55,
+    "onTimeRate": 0.763948
+   },
+   "Bearing Cap": {
+    "orderLines": 262,
+    "eligible": 258,
+    "onTime": 202,
+    "late": 56,
+    "onTimeRate": 0.782946
+   },
+   "Drive Shaft": {
+    "orderLines": 227,
+    "eligible": 223,
+    "onTime": 177,
+    "late": 46,
+    "onTimeRate": 0.793722
+   },
+   "Seal Plate": {
+    "orderLines": 271,
+    "eligible": 268,
+    "onTime": 184,
+    "late": 84,
+    "onTimeRate": 0.686567
+   },
+   "Motor Mount": {
+    "orderLines": 261,
+    "eligible": 252,
+    "onTime": 186,
+    "late": 66,
+    "onTimeRate": 0.738095
+   }
+  },
+  "byPromisedMonth": {
+   "2025-01": {
+    "orderLines": 80,
+    "eligible": 80,
+    "onTime": 64,
+    "late": 16,
+    "onTimeRate": 0.8
+   },
+   "2025-02": {
+    "orderLines": 116,
+    "eligible": 116,
+    "onTime": 88,
+    "late": 28,
+    "onTimeRate": 0.758621
+   },
+   "2025-03": {
+    "orderLines": 117,
+    "eligible": 117,
+    "onTime": 91,
+    "late": 26,
+    "onTimeRate": 0.777778
+   },
+   "2025-04": {
+    "orderLines": 143,
+    "eligible": 143,
+    "onTime": 116,
+    "late": 27,
+    "onTimeRate": 0.811189
+   },
+   "2025-05": {
+    "orderLines": 121,
+    "eligible": 121,
+    "onTime": 90,
+    "late": 31,
+    "onTimeRate": 0.743802
+   },
+   "2025-06": {
+    "orderLines": 118,
+    "eligible": 118,
+    "onTime": 92,
+    "late": 26,
+    "onTimeRate": 0.779661
+   },
+   "2025-07": {
+    "orderLines": 119,
+    "eligible": 119,
+    "onTime": 93,
+    "late": 26,
+    "onTimeRate": 0.781513
+   },
+   "2025-08": {
+    "orderLines": 118,
+    "eligible": 118,
+    "onTime": 94,
+    "late": 24,
+    "onTimeRate": 0.79661
+   },
+   "2025-09": {
+    "orderLines": 126,
+    "eligible": 126,
+    "onTime": 87,
+    "late": 39,
+    "onTimeRate": 0.690476
+   },
+   "2025-10": {
+    "orderLines": 137,
+    "eligible": 137,
+    "onTime": 103,
+    "late": 34,
+    "onTimeRate": 0.751825
+   },
+   "2025-11": {
+    "orderLines": 129,
+    "eligible": 129,
+    "onTime": 88,
+    "late": 41,
+    "onTimeRate": 0.682171
+   },
+   "2025-12": {
+    "orderLines": 160,
+    "eligible": 160,
+    "onTime": 116,
+    "late": 44,
+    "onTimeRate": 0.725
+   }
+  },
+  "januaryToAugust": {
+   "orderLines": 932,
+   "eligible": 932,
+   "onTime": 728,
+   "late": 204,
+   "onTimeRate": 0.781116
+  },
+  "septemberToDecember": {
+   "orderLines": 552,
+   "eligible": 552,
+   "onTime": 394,
+   "late": 158,
+   "onTimeRate": 0.713768
+  },
+  "sealPlateCoastal": {
+   "januaryToAugust": {
+    "orderLines": 88,
+    "eligible": 88,
+    "onTime": 64,
+    "late": 24,
+    "onTimeRate": 0.727273
+   },
+   "septemberToDecember": {
+    "orderLines": 60,
+    "eligible": 58,
+    "onTime": 32,
+    "late": 26,
+    "onTimeRate": 0.551724
+   }
+  },
+  "openLateLines": 119,
+  "orderedUnits": 202040,
+  "deliveredUnits": 187270,
+  "shipments": 1557,
+  "shipmentsWithoutDeliveryDate": 4
+ },
+ "checks": [
+  {
+   "check": "production: RunID is unique and filled",
+   "ok": true
+  },
+  {
+   "check": "downtime: EventID is unique and filled",
+   "ok": true
+  },
+  {
+   "check": "defects: DefectID is unique and filled",
+   "ok": true
+  },
+  {
+   "check": "order_lines: OrderLineID is unique and filled",
+   "ok": true
+  },
+  {
+   "check": "shipments: ShipmentID is unique and filled",
+   "ok": true
+  },
+  {
+   "check": "production: every line, shift, product and date key has a match",
+   "ok": true
+  },
+  {
+   "check": "downtime: every line, shift, product and date key has a match",
+   "ok": true
+  },
+  {
+   "check": "defects: every line, shift, product and date key has a match",
+   "ok": true
+  },
+  {
+   "check": "downtime and defects: every RunID exists in production",
+   "ok": true
+  },
+  {
+   "check": "good + defective = produced on every run",
+   "ok": true
+  },
+  {
+   "check": "planned - downtime = run minutes on every run",
+   "ok": true
+  },
+  {
+   "check": "event minutes equal downtime minutes on every run",
+   "ok": true
+  },
+  {
+   "check": "defect records equal defective units on every run",
+   "ok": true
+  },
+  {
+   "check": "calendar is continuous from 2024-01-01 to 2025-12-31",
+   "ok": true
+  },
+  {
+   "check": "one target per line and month",
+   "ok": true
+  },
+  {
+   "check": "performance is at most 100% on every run",
+   "ok": true
+  },
+  {
+   "check": "every shipment has an order line",
+   "ok": true
+  },
+  {
+   "check": "orders and snapshots: every customer, product and warehouse key has a match",
+   "ok": true
+  },
+  {
+   "check": "the last snapshot is the as-of date and has 12 rows",
+   "ok": true,
+   "detail": "2025-12-31"
+  }
+ ]
+}
