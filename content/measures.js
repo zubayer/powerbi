@@ -53,4 +53,6 @@ M('Late Lines', 'OrderLine', '[Eligible Lines] - [On Time Lines]', 'Eligible lin
 M('Ordered Units', 'OrderLine', 'SUM( OrderLine[OrderedUnits] )', 'Units ordered.'),
 M('Delivered Units', 'Shipment', 'CALCULATE( SUM( Shipment[ShippedUnits] ), NOT ISBLANK( Shipment[DeliveredDate] ) )', 'Units that reached the customer.'),
 ];
-export const daxText = m => `${m.name} =\n${m.f.split('\n').map(l => '    ' + l).join('\n')}`;
+// PRODUCT and CALENDAR are DAX function names, so the shipped text always quotes these tables.
+export const quoted = f => f.replace(/(?<![\w'])(Product|Calendar)\[/g, "'$1'[");
+export const daxText = m => `${m.name} =\n${quoted(m.f).split('\n').map(l => '    ' + l).join('\n')}`;

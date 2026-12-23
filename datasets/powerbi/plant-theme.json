@@ -1,0 +1,39 @@
+{
+  "name": "Learning Lab Plant",
+  "dataColors": [
+    "#1F6FB5",
+    "#D97706",
+    "#0F9D7A",
+    "#6B7C89",
+    "#7A4FA3",
+    "#A3341F"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#13212D",
+  "tableAccent": "#1F6FB5",
+  "good": "#0F9D7A",
+  "neutral": "#6B7C89",
+  "bad": "#A3341F",
+  "textClasses": {
+    "callout": {
+      "fontSize": 28,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#13212D"
+    },
+    "title": {
+      "fontSize": 14,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#13212D"
+    },
+    "header": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI Semibold",
+      "color": "#13212D"
+    },
+    "label": {
+      "fontSize": 12,
+      "fontFace": "Segoe UI",
+      "color": "#13212D"
+    }
+  }
+}

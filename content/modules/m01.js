@@ -134,7 +134,7 @@ const l3 = {
   question: 'Which press should maintenance check first?',
   scene: 'The press shop exported yesterday\'s output. Maintenance has one open slot tomorrow. They want the press that wastes the largest **share** of its output.',
   prereqs: ['m01-l1', 'm01-l2'], terms: ['Import mode', 'Data type', 'Aggregation', 'Scrap', 'Power Query'], pl300: 'Prepare the data: get data from files; Visualize: select an appropriate visual',
-  sources: [learn('Get started with Power BI Desktop', 'power-bi/fundamentals/desktop-getting-started'), learn('Text/CSV connector', 'power-query/connectors/text-csv'), learn('Visualization types in Power BI', 'power-bi/visuals/power-bi-visualization-types-for-reports-and-q-and-a')],
+  sources: [learn('Get started with Power BI Desktop', 'power-bi/fundamentals/desktop-getting-started'), learn('Text/CSV connector', 'power-query/connectors/text-csv'), learn('Visualizations overview in Power BI', 'power-bi/visuals/power-bi-visualizations-overview')],
   tables: [machines([['Press A', 500, 10], ['Press B', 200, 9], ['Press C', 800, 12], ['Press D', 350, 7]])],
   predict: { q: 'Which press wastes the largest share?', options: [O('Press A', '10 ÷ 500 = 2%.'), O('Press B', '9 ÷ 200 = 4.5%. It has fewer scrap units than C, but the largest share.', true), O('Press C', 'It has the most scrap units, 12, but 12 ÷ 800 is only 1.5%.'), O('Press D', '7 ÷ 350 = 2%.')] },
   explain: {

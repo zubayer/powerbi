@@ -1,0 +1,75 @@
+// Power BI Learning Lab: inventory and delivery model measures
+// Paste this into DAX query view, choose Run, then choose "Update model with changes".
+// Table and column names must match the course model. The /// lines become measure descriptions.
+// Not executed in Power BI Desktop by the course author. Formulas were calculated with the course engine only.
+DEFINE
+    /// The fixed date for judging what is open or late.
+    MEASURE 'Snapshot'[As Of Date] =
+        DATE( 2025, 12, 31 )
+
+    /// Stock at the last snapshot in the selected period. Never adds dates.
+    MEASURE 'Snapshot'[On Hand] =
+        CALCULATE( SUM( Snapshot[OnHandUnits] ), LASTDATE( Snapshot[SnapshotDate] ) )
+
+    /// Average units needed per day at the last snapshot.
+    MEASURE 'Snapshot'[Daily Demand] =
+        CALCULATE( SUM( Snapshot[AvgDailyDemand] ), LASTDATE( Snapshot[SnapshotDate] ) )
+
+    /// How long stock lasts without new supply.
+    MEASURE 'Snapshot'[Days of Cover] =
+        DIVIDE( [On Hand], [Daily Demand] )
+
+    /// Product and warehouse pairs under safety stock at the last snapshot.
+    MEASURE 'Snapshot'[Items Below Safety] =
+        CALCULATE(
+            COUNTROWS( FILTER( Snapshot, Snapshot[OnHandUnits] < Snapshot[SafetyStockUnits] ) ),
+            LASTDATE( Snapshot[SnapshotDate] )
+        ) + 0
+
+    /// All order lines.
+    MEASURE 'OrderLine'[Order Lines] =
+        COUNTROWS( OrderLine )
+
+    /// On-time denominator: lines promised on or before the as-of date.
+    MEASURE 'OrderLine'[Eligible Lines] =
+        CALCULATE( COUNTROWS( OrderLine ), KEEPFILTERS( OrderLine[PromisedDate] <= DATE( 2025, 12, 31 ) ) )
+
+    /// Lines fully delivered by the promised date.
+    MEASURE 'OrderLine'[On Time Lines] =
+        COUNTROWS(
+            FILTER(
+                OrderLine,
+                VAR Promise = OrderLine[PromisedDate]
+                VAR Arrived =
+                    SUMX(
+                        FILTER( RELATEDTABLE( Shipment ), NOT ISBLANK( Shipment[DeliveredDate] ) && Shipment[DeliveredDate] <= Promise ),
+                        Shipment[ShippedUnits]
+                    )
+                RETURN
+                    Promise <= DATE( 2025, 12, 31 ) && Arrived >= OrderLine[OrderedUnits]
+            )
+        )
+
+    /// On-time in full, by line.
+    MEASURE 'OrderLine'[On Time %] =
+        DIVIDE( [On Time Lines], [Eligible Lines] )
+
+    /// Eligible lines that missed the promise, including partial and missing shipments.
+    MEASURE 'OrderLine'[Late Lines] =
+        [Eligible Lines] - [On Time Lines]
+
+    /// Units ordered.
+    MEASURE 'OrderLine'[Ordered Units] =
+        SUM( OrderLine[OrderedUnits] )
+
+    /// Units that reached the customer.
+    MEASURE 'Shipment'[Delivered Units] =
+        CALCULATE( SUM( Shipment[ShippedUnits] ), NOT ISBLANK( Shipment[DeliveredDate] ) )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Warehouse'[WarehouseName],
+    "On Hand", [On Hand],
+    "On Time %", [On Time %],
+    "Late Lines", [Late Lines]
+)

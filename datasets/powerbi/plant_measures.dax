@@ -1,0 +1,142 @@
+// Power BI Learning Lab: plant model measures
+// Paste this into DAX query view, choose Run, then choose "Update model with changes".
+// Table and column names must match the course model. The /// lines become measure descriptions.
+// Not executed in Power BI Desktop by the course author. Formulas were calculated with the course engine only.
+DEFINE
+    /// All units made, good and defective.
+    MEASURE 'Production'[Total Units] =
+        SUM( Production[ProducedUnits] )
+
+    /// Units that passed inspection.
+    MEASURE 'Production'[Good Units] =
+        SUM( Production[GoodUnits] )
+
+    /// Units that failed, counted once per unit.
+    MEASURE 'Production'[Defective Units] =
+        SUM( Production[DefectiveUnits] )
+
+    /// Time the line was scheduled to run.
+    MEASURE 'Production'[Planned Minutes] =
+        SUM( Production[PlannedMinutes] )
+
+    /// Stopped minutes recorded on the run.
+    MEASURE 'Production'[Downtime Minutes] =
+        SUM( Production[DowntimeMinutes] )
+
+    /// Planned time minus stops.
+    MEASURE 'Production'[Run Minutes] =
+        [Planned Minutes] - [Downtime Minutes]
+
+    /// Time all units would need at ideal speed. Works for mixed products.
+    MEASURE 'Production'[Ideal Minutes Produced] =
+        SUMX( Production, Production[ProducedUnits] * RELATED( 'Product'[IdealCycleMin] ) )
+
+    /// Time the good units would need at ideal speed.
+    MEASURE 'Production'[Ideal Minutes Good] =
+        SUMX( Production, Production[GoodUnits] * RELATED( 'Product'[IdealCycleMin] ) )
+
+    /// Share of planned time the line ran.
+    MEASURE 'Production'[Availability] =
+        DIVIDE( [Run Minutes], [Planned Minutes] )
+
+    /// Actual speed against ideal speed.
+    MEASURE 'Production'[Performance] =
+        DIVIDE( [Ideal Minutes Produced], [Run Minutes] )
+
+    /// Quality weighted by ideal minutes, so A × P × Q equals OEE for mixed products.
+    MEASURE 'Production'[Quality Time Weighted] =
+        DIVIDE( [Ideal Minutes Good], [Ideal Minutes Produced] )
+
+    /// Ideal productive minutes divided by planned minutes.
+    MEASURE 'Production'[OEE] =
+        DIVIDE( [Ideal Minutes Good], [Planned Minutes] )
+
+    /// Weighted: total defects over total units.
+    MEASURE 'Production'[Defect Rate] =
+        DIVIDE( [Defective Units], [Total Units] )
+
+    /// Run time not explained by ideal speed.
+    MEASURE 'Production'[Speed Loss Minutes] =
+        [Run Minutes] - [Ideal Minutes Produced]
+
+    /// Ideal time spent on units that failed.
+    MEASURE 'Production'[Quality Loss Minutes] =
+        [Ideal Minutes Produced] - [Ideal Minutes Good]
+
+    /// Number of production runs.
+    MEASURE 'Production'[Runs] =
+        COUNTROWS( Production )
+
+    /// Stopped minutes from the event log. Reconciles to Downtime Minutes.
+    MEASURE 'Downtime'[Event Minutes] =
+        SUM( Downtime[DurationMinutes] )
+
+    /// Number of downtime events.
+    MEASURE 'Downtime'[Stops] =
+        COUNTROWS( Downtime )
+
+    /// Share of the selected downtime.
+    MEASURE 'Downtime'[Reason Share] =
+        DIVIDE( [Event Minutes], CALCULATE( [Event Minutes], ALLSELECTED( Reason ) ) )
+
+    /// Position from largest to smallest.
+    MEASURE 'Downtime'[Reason Rank] =
+        RANKX( ALLSELECTED( Reason[Reason] ), [Event Minutes], , DESC, DENSE )
+
+    /// Running share for a Pareto chart.
+    MEASURE 'Downtime'[Cumulative Share] =
+        VAR CurrentMinutes = [Event Minutes]
+        VAR Running =
+            SUMX(
+                FILTER( ALLSELECTED( Reason[Reason] ), [Event Minutes] >= CurrentMinutes ),
+                [Event Minutes]
+            )
+        RETURN
+            DIVIDE( Running, CALCULATE( [Event Minutes], ALLSELECTED( Reason[Reason] ) ) )
+
+    /// Defective units by first-recorded fault type.
+    MEASURE 'Defects'[Defects by Type] =
+        SUM( Defects[DefectiveUnits] )
+
+    /// Monthly target of good units.
+    MEASURE 'Target'[Target Units] =
+        SUM( Target[TargetGoodUnits] )
+
+    /// Actual minus target.
+    MEASURE 'Target'[Variance Units] =
+        [Good Units] - [Target Units]
+
+    /// Variance relative to target.
+    MEASURE 'Target'[Variance %] =
+        DIVIDE( [Variance Units], [Target Units] )
+
+    /// Previous month.
+    MEASURE 'Production'[Good Units PM] =
+        CALCULATE( [Good Units], DATEADD( 'Calendar'[Date], -1, MONTH ) )
+
+    /// Same period last year.
+    MEASURE 'Production'[Good Units PY] =
+        CALCULATE( [Good Units], SAMEPERIODLASTYEAR( 'Calendar'[Date] ) )
+
+    /// Growth against last year.
+    MEASURE 'Production'[Good Units YoY %] =
+        DIVIDE( [Good Units] - [Good Units PY], [Good Units PY] )
+
+    /// Running total from 1 January.
+    MEASURE 'Production'[Good Units YTD] =
+        TOTALYTD( [Good Units], 'Calendar'[Date] )
+
+    /// Three-month weighted defect rate.
+    MEASURE 'Production'[Defect Rate R3M] =
+        CALCULATE(
+            [Defect Rate],
+            DATESINPERIOD( 'Calendar'[Date], MAX( 'Calendar'[Date] ), -3, MONTH )
+        )
+
+EVALUATE
+SUMMARIZECOLUMNS(
+    'Line'[LineName],
+    "Good Units", [Good Units],
+    "Downtime Minutes", [Downtime Minutes],
+    "OEE", [OEE]
+)
