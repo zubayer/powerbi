@@ -1,10 +1,10 @@
-// Browser journeys. Usage: node tests/e2e.cjs [name filter]. Starts its own server.
+// Browser journeys. Usage: node tests/e2e.cjs [name filter]. Starts its own server and runs four tests at a time (JOBS=1 for one).
 const { chromium } = require('playwright'); const { spawn } = require('child_process'); const fs = require('fs'), path = require('path'), assert = require('assert/strict');
-const ROOT = path.join(__dirname, '..'), PORT = 8199, U = `http://localhost:${PORT}/`, KEY = 'powerbi-learning-lab.progress.v1', only = process.argv[2]; const T = []; const test = (n, f) => T.push([n, f]);
+const ROOT = path.join(__dirname, '..'), PORT = +(process.env.PORT || 8199), U = `http://localhost:${PORT}/`, KEY = 'powerbi-learning-lab.progress.v1', only = process.argv[2]; const T = []; const test = (n, f) => T.push([n, f]);
 const state = p => p.evaluate(k => JSON.parse(localStorage.getItem(k)), KEY); const go = async (p, r) => { await p.goto(U + '#/' + r); await p.waitForSelector('main h1'); };
 const ref = (p, id, n, kind = 'own') => p.evaluate(async ([id, n, kind]) => { const c = await import('/content/index.js'), g = await import('/src/grade.js'); const it = c.byId(id), t = kind === 'own' ? it.own(n) : it[kind]; return t.parts.map(x => ({ type: x.type, multi: x.multi, r: x.type === 'choice' ? [].concat(g.referenceResponse(x)).map(i => x.options[i].t) : g.referenceResponse(x) })); }, [id, n, kind]);
 /** Answers a task through the visible controls for simple types, and through the reference answer editor for lab types. */
-async function solve(p, id, n, kind) { const parts = await ref(p, id, n, kind); for (let i = 0; i < parts.length; i++) { const s = p.locator('.task .part').nth(i), x = parts[i];
+async function solve(p, id, n, kind, given) { const parts = given || await ref(p, id, n, kind); for (let i = 0; i < parts.length; i++) { const s = p.locator('.task .part').nth(i), x = parts[i];
   if (x.type === 'number') await s.locator('input').fill(x.r);
   else if (x.type === 'choice') for (const t of x.r) await s.locator('.opts label').filter({ hasText: strip(t) }).first().locator('input').check();
   else if (x.type === 'dax') await s.locator('textarea').fill(x.r);
@@ -15,10 +15,10 @@ async function solve(p, id, n, kind) { const parts = await ref(p, id, n, kind); 
   else if (x.type === 'model') for (const r of x.r) { await s.locator('.relform select').first().selectOption(r.from); await s.locator('.relform select').nth(1).selectOption(r.to); await s.getByRole('button', { name: 'Create relationship' }).click(); }
   else if (x.type === 'text') { await s.locator('textarea').fill(x.r.text); for (const c of await s.locator('.checks input').all()) await c.check(); }
   else if (x.type === 'pq') for (const st of x.r) { const f = s.locator('.addstep'); await f.locator('select').first().selectOption(st.op); const q = st.params;
-    if (q.query) await f.getByLabel('Other query').selectOption(q.query); if (q.operator) await f.getByLabel('Condition').selectOption(q.operator); if (q.agg) await f.getByLabel(/Operation|Aggregate/).selectOption(q.agg); if (q.column) await f.getByLabel('Column', { exact: true }).selectOption(q.column); if (q.type) await f.getByLabel('New type').selectOption(q.type); if (q.kind) await f.getByLabel('Join kind').selectOption(q.kind); if (q.rightColumn) await f.getByLabel('Key in the other query').selectOption(q.rightColumn); if (q.valueColumn && q.agg !== 'count') await f.getByLabel('Values column').selectOption(q.valueColumn);
+    if (q.query) await f.getByLabel('Other query', { exact: true }).selectOption(q.query); if (q.operator) await f.getByLabel('Condition').selectOption(q.operator); if (q.agg) await f.getByLabel(/Operation|Aggregate/).selectOption(q.agg); if (q.column) await f.getByLabel('Column', { exact: true }).selectOption(q.column); if (q.type) await f.getByLabel('New type').selectOption(q.type); if (q.kind) await f.getByLabel('Join kind').selectOption(q.kind); if (q.rightColumn) await f.getByLabel('Key in the other query').selectOption(q.rightColumn); if (q.valueColumn && q.agg !== 'count') await f.getByLabel('Values column').selectOption(q.valueColumn);
     for (const c of q.columns || []) await f.getByLabel(c, { exact: true }).check(); if (q.find !== undefined) await f.getByLabel('Value to find').fill(String(q.find)); if (q.with !== undefined) await f.getByLabel(/Replace with/).fill(String(q.with)); if (q.value !== undefined && !String(q.operator).includes('null')) await f.getByLabel('Value', { exact: true }).fill(String(q.value)); if (q.newName) await f.getByLabel('New name').fill(q.newName);
     await f.getByRole('button', { name: 'Add step' }).click(); }
-  await s.getByRole('button', { name: 'Check' }).click(); const fb = await s.locator(':scope > .fb').innerText(); assert.ok(fb.includes('Correct'), `${id} v${n} part ${i + 1} ${x.type}: ${fb}`); } }
+  await s.getByRole('button', { name: 'Check', exact: true }).click(); const fb = await s.locator(':scope > .fb').innerText(); assert.ok(fb.includes('Correct'), `${id} v${n} part ${i + 1} ${x.type}: ${fb}`); } }
 const strip = s => s.replace(/\*\*|«|»/g, '').replace(/\[\[([^\]|]+)(\|([^\]]+))?\]\]/g, (_, a, b, c) => c || a);
 
 test('first visit: decide, start, learn and pass lesson 1', async p => {
@@ -39,7 +39,8 @@ module.exports = { test, go, state, solve, ref, U, KEY, ROOT, assert, fs, path }
 if (fs.existsSync(path.join(__dirname, 'e2e-more.cjs'))) require('./e2e-more.cjs');
 if (require.main === module) (async () => {
   const srv = spawn('python3', ['start.py', '--no-browser', '--port', PORT], { cwd: ROOT, stdio: 'ignore' }); await new Promise(r => setTimeout(r, 900)); const b = await chromium.launch(); let ok = 0, bad = 0;
-  for (const [n, f] of T) { if (only && !n.includes(only)) continue; const c = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }), p = await c.newPage(), errs = []; p.setDefaultTimeout(8000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); const t0 = Date.now();
-    try { await f(p, c, b); assert.deepEqual(errs, [], 'console errors'); ok++; console.log(`ok   ${n} (${Date.now() - t0} ms)`); } catch (e) { bad++; console.log(`FAIL ${n}\n     ${String(e.message).split('\n').slice(0, 6).join('\n     ')}`); } await c.close(); }
+  const todo = T.filter(([n]) => !only || n.includes(only)), run = async ([n, f]) => { const c = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }), p = await c.newPage(), errs = []; p.setDefaultTimeout(10000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); const t0 = Date.now();
+    try { await f(p, c, b); assert.deepEqual(errs, [], 'console errors'); ok++; console.log(`ok   ${n} (${Date.now() - t0} ms)`); } catch (e) { bad++; console.log(`FAIL ${n}\n     ${String(e.message).split('\n').slice(0, 14).join('\n     ')}`); } await c.close(); };
+  await Promise.all([...Array(+(process.env.JOBS || 4))].map(async () => { while (todo.length) await run(todo.shift()); }));
   await b.close(); srv.kill(); console.log(`${ok} passed, ${bad} failed`); process.exit(bad ? 1 : 0);
 })();

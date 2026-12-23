@@ -2,7 +2,7 @@
 
 ## Files
 
-| File | Rows | One row is |
+| File | Rows | Content |
 | --- | --- | --- |
 | inventory/inventory_snapshots.csv | 1260 | One row per snapshot date, product and warehouse. A level, never summed across dates |
 | inventory/order_lines.csv | 1514 | One row per order line |

@@ -3,7 +3,7 @@ import { h, clear, uid, dataTable, inline } from './ui.js';
 import { formatValue } from './engine/dax.js';
 const f = (v, fmt) => formatValue(v, fmt);
 const nice = m => { if (!(m > 0)) return 1; const p = 10 ** Math.floor(Math.log10(m)); return [1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].map(k => k * p).find(x => x >= m * 0.999); };
-const short = (v, fmt) => fmt?.includes('%') ? (v * 100).toFixed(v && Math.abs(v) < 0.0995 && (v * 100) % 1 ? 1 : 0) + '%' : Math.abs(v) >= 1e6 ? +(v / 1e6).toFixed(2) + 'M' : Math.abs(v) >= 1e4 ? +(v / 1e3).toFixed(1) + 'K' : +v.toFixed(2) + '';
+const short = (v, fmt) => fmt?.includes('%') ? (v * 100).toFixed(Math.abs(v * 100 - Math.round(v * 100)) > 1e-6 ? 1 : 0) + '%' : Math.abs(v) >= 1e6 ? +(v / 1e6).toFixed(2) + 'M' : Math.abs(v) >= 1e4 ? +(v / 1e3).toFixed(1) + 'K' : +v.toFixed(2) + '';
 let tip; const tt = () => tip || (tip = document.body.appendChild(h('div', { cls: 'tip', role: 'status', hidden: true })));
 const hover = (el, text) => { const mv = e => { const t = tt(); t.textContent = text; t.hidden = false; t.style.left = Math.min(e.pageX + 12, scrollX + innerWidth - t.offsetWidth - 8) + 'px'; t.style.top = e.pageY - 34 + 'px'; }; el.addEventListener('pointermove', mv); el.addEventListener('pointerleave', () => tt().hidden = true); return el; };
 function frame(o, svg, table) {

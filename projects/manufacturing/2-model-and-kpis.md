@@ -2,7 +2,7 @@
 
 ## Files
 
-| File | Rows | One row is |
+| File | Rows | Content |
 | --- | --- | --- |
 | core/production.csv | 8763 | One row per date, line, shift and product run. RunID is unique |
 | core/downtime.csv | 12520 | One row per downtime event; many events can belong to one run |

@@ -138,3 +138,9 @@ ol.plain label{cursor:pointer}.cols{columns:4 170px;padding-left:1.2em}.clock{fo
 .row.sticky{position:sticky;top:62px;background:var(--bg);z-index:2;padding:8px 0;border-bottom:1px solid var(--line)}
 @media(max-width:800px){.rgrid{grid-template-columns:minmax(0,1fr)}.sbar{min-width:110px}.wire{grid-template-columns:1fr}.wire div{grid-column:auto!important}.row.sticky{top:0}}
 .sbar .s1{background:var(--s1)}.sbar .s2{background:var(--s2)}.sbar .s3{background:var(--s3)}
+:is(.tablewrap,.tbl)+:is(h2,h3){margin-top:1.5em}main>.view>div:not(.lab):not(.report)>.cards>.kpi,.pbody .kpi{background:var(--sf);border:1px solid var(--line)}
+.data.plain td.n,.data.plain th.n{text-align:right}.stackt{width:100%}
+.wire+h3,section+section>h3{margin-top:1.4em}
+.five>dd,.field,.withdock>*{min-width:0}.field select{max-width:100%}
+@media(max-width:600px){.slicers>.field,.row>.field{max-width:100%}.five{grid-template-columns:minmax(0,1fr)}}
+.two>*{min-width:0}.star{grid-template-columns:repeat(3,minmax(0,1fr))}.star>div{overflow-wrap:anywhere}

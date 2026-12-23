@@ -2,7 +2,7 @@
 
 ## Files
 
-| File | Rows | One row is |
+| File | Rows | Content |
 | --- | --- | --- |
 | core/production.csv | 8763 | One row per date, line, shift and product run. RunID is unique |
 | core/defects.csv | 36573 | One row per run and primary defect type; each defective unit is counted once |

@@ -28,13 +28,13 @@ function storageBanner() { if (store.ok === wasOk) return; wasOk = store.ok; cle
 store.onChange(storageBanner); storageBanner();
 if (store.recovered) { banner.hidden = false; banner.append(h('div', null, 'Saved progress could not be read. A copy was kept in browser storage, and a new record was started.')); }
 
-let cleanup = null, first = true;
+let cleanup = null, first = true, turn = 0;
 async function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/').map(x => { try { return decodeURIComponent(x); } catch { return x; } }), key = parts[0] || '', view = ROUTES[key]; if (location.hash === '#main') return main.focus();
-  document.querySelector('.pop')?.remove(); if (cleanup) { cleanup(); cleanup = null; } clear(main);
+  document.querySelector('.pop')?.remove(); if (cleanup) { cleanup(); cleanup = null; } clear(main); const mine = ++turn, host = h('div', { cls: 'view' }); main.append(host); // a slow page renders into its own box, so it can never mix with a newer page
   nav.querySelectorAll('a').forEach(a => { const on = NAV.find(n => n[0] === a.dataset.k)[2].includes(key); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
   if (!view) { main.append(h('h1', null, 'That page does not exist'), h('p', null, 'The address may be old. ', h('a', { href: '#/learn' }, 'Open the learning path.'))); document.title = 'Not found | Power BI Learning Lab'; }
-  else { try { const r = await view(main, parts.slice(1)); cleanup = r?.cleanup || null; document.title = `${r?.title || 'Learn'} | Power BI Learning Lab`; } catch (e) { console.error(e); clear(main).append(h('h1', null, 'This page could not be shown'), h('p', null, e.message), h('p', null, 'Reload the page. Your saved progress is not affected.')); } }
+  else { try { const r = await view(host, parts.slice(1)); if (mine !== turn) { r?.cleanup?.(); return; } cleanup = r?.cleanup || null; document.title = `${r?.title || 'Learn'} | Power BI Learning Lab`; } catch (e) { if (mine !== turn) return; console.error(e); clear(main).append(h('h1', null, 'This page could not be shown'), h('p', null, e.message), h('p', null, 'Reload the page. Your saved progress is not affected.')); } }
   if (!first) { scrollTo(0, 0); main.focus({ preventScroll: true }); announce(document.title); } first = false;
 }
 document.addEventListener('click', e => { const b = e.target.closest?.('[data-term]'); if (b) { e.preventDefault(); openTerm(b.dataset.term, b); } });
