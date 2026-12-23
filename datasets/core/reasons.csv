@@ -1,0 +1,9 @@
+ReasonID,Reason,Category
+R1,Changeover,Setup
+R2,Mechanical failure,Breakdown
+R3,Material shortage,Supply
+R4,Sensor fault,Breakdown
+R5,Quality hold,Quality
+R6,Minor jam,Minor stop
+R7,Operator unavailable,Staffing
+R8,Planned clean overrun,Setup

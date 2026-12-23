@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power BI Learning Lab</title>
+<meta name="description" content="Learn Power BI by investigating production problems. Runs in your browser, saves progress on this device.">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles/main.css">
+<script>try{var s=JSON.parse(localStorage.getItem('powerbi-learning-lab.progress.v1')||'{}');var t=s.settings&&s.settings.theme;if(!t||t==='auto')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme='light'}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div id="app"><main id="main" tabindex="-1"><h1>Power BI Learning Lab</h1><p id="boot">Loading. If this message stays, the page was opened as a file. Start the lab with <code>python start.py</code> and open <code>http://localhost:8123</code>.</p></main></div>
+<div id="live" class="sr" aria-live="polite"></div>
+<noscript><p>This learning lab needs JavaScript. It runs on your own computer and sends nothing anywhere.</p></noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

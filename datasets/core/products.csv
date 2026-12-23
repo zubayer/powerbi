@@ -1,0 +1,7 @@
+ProductID,ProductName,Family,IdealCycleMin,UnitCost
+P1,Pump Housing,Housings,0.5,14.2
+P2,Valve Body,Housings,0.6,18.5
+P3,Bearing Cap,Components,0.3,4.1
+P4,Drive Shaft,Components,0.8,26.75
+P5,Seal Plate,Components,0.4,6.3
+P6,Motor Mount,Housings,0.5,11.9

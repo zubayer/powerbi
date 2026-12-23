@@ -1,0 +1,2 @@
+RunID,PlannedMinutes,DowntimeMinutes,IdealCycleMin,ProducedUnits,GoodUnits
+T1,480,60,0.5,800,760

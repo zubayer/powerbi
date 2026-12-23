@@ -1,0 +1,5 @@
+LineID,LineName,Area
+L1,Line 1 Moulding,Forming
+L2,Line 2 Machining,Forming
+L3,Line 3 Assembly,Finishing
+L4,Line 4 Packaging,Finishing

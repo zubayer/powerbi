@@ -1,0 +1,367 @@
+{
+ "generator": "scripts/generate_data.py",
+ "seed": 20240101,
+ "asOfDate": "2025-12-31",
+ "calendar": [
+  "2024-01-01",
+  "2025-12-31"
+ ],
+ "fictional": true,
+ "files": {
+  "core/calendar.csv": {
+   "rows": 731,
+   "columns": [
+    "Date",
+    "Year",
+    "Quarter",
+    "MonthNumber",
+    "Month",
+    "YearMonth",
+    "MonthStart",
+    "WeekdayNumber",
+    "Weekday",
+    "IsWeekend"
+   ],
+   "bytes": 39225,
+   "group": "core",
+   "sha256": "583e91f50ae771ae9c4fe4fc13a2c530e1a420165a25cfd078a33c1db8b612c3",
+   "about": "One row per calendar day, no gaps, two complete years"
+  },
+  "core/lines.csv": {
+   "rows": 4,
+   "columns": [
+    "LineID",
+    "LineName",
+    "Area"
+   ],
+   "bytes": 140,
+   "group": "core",
+   "sha256": "74f92a9e06d6d2d34c424b83d71c643ae050327712068cd75b4e53a95b037f22",
+   "about": "One row per production line"
+  },
+  "core/shifts.csv": {
+   "rows": 3,
+   "columns": [
+    "ShiftID",
+    "ShiftName",
+    "StartTime"
+   ],
+   "bytes": 74,
+   "group": "core",
+   "sha256": "07c079b5b7ee56fffef0ecf9179f0071a4e3ecd58258147cb05961bb8db126bf",
+   "about": "One row per shift"
+  },
+  "core/products.csv": {
+   "rows": 6,
+   "columns": [
+    "ProductID",
+    "ProductName",
+    "Family",
+    "IdealCycleMin",
+    "UnitCost"
+   ],
+   "bytes": 261,
+   "group": "core",
+   "sha256": "7fbe3072b4984f178fe4aeb3989e0ce7be1a18aae7a25c1e782d5478a890cac9",
+   "about": "One row per product; IdealCycleMin is minutes per unit"
+  },
+  "core/reasons.csv": {
+   "rows": 8,
+   "columns": [
+    "ReasonID",
+    "Reason",
+    "Category"
+   ],
+   "bytes": 252,
+   "group": "core",
+   "sha256": "10456990ac4122ecce6cc5a4e18f5fb24e523700d8485db94c234de16cf5fc21",
+   "about": "One row per downtime reason"
+  },
+  "core/production.csv": {
+   "rows": 8763,
+   "columns": [
+    "RunID",
+    "Date",
+    "LineID",
+    "ShiftID",
+    "ProductID",
+    "PlannedMinutes",
+    "DowntimeMinutes",
+    "RunMinutes",
+    "ProducedUnits",
+    "DefectiveUnits",
+    "GoodUnits"
+   ],
+   "bytes": 444198,
+   "group": "core",
+   "sha256": "63669bc17e75644a1f40fed7ccf1ee605898a9dc09c6d173f75aeb933965c8ee",
+   "about": "One row per date, line, shift and product run. RunID is unique"
+  },
+  "core/downtime.csv": {
+   "rows": 12520,
+   "columns": [
+    "EventID",
+    "RunID",
+    "Date",
+    "LineID",
+    "ShiftID",
+    "ProductID",
+    "ReasonID",
+    "DurationMinutes"
+   ],
+   "bytes": 536416,
+   "group": "core",
+   "sha256": "df6401766e60ce30c6ae412f462d88abd2c4c8e1eff6f64b5e6fb34c2eb3e382",
+   "about": "One row per downtime event; many events can belong to one run"
+  },
+  "core/defects.csv": {
+   "rows": 36573,
+   "columns": [
+    "DefectID",
+    "RunID",
+    "Date",
+    "LineID",
+    "ShiftID",
+    "ProductID",
+    "DefectType",
+    "DefectiveUnits"
+   ],
+   "bytes": 1917469,
+   "group": "core",
+   "sha256": "b06e2c082968dcade5d4fce070ed4d9c80e6b12a01f5ed42fe606a569ca2f2d8",
+   "about": "One row per run and primary defect type; each defective unit is counted once"
+  },
+  "core/targets.csv": {
+   "rows": 96,
+   "columns": [
+    "MonthStart",
+    "LineID",
+    "TargetGoodUnits",
+    "TargetDefectRate"
+   ],
+   "bytes": 2548,
+   "group": "core",
+   "sha256": "2e7611788268079e9a2b936005e8b4d43c64be188452f610802ddeff1ac0a364",
+   "about": "One row per month and line. A target, never a run-level value"
+  },
+  "core/user_lines.csv": {
+   "rows": 8,
+   "columns": [
+    "UserEmail",
+    "LineID"
+   ],
+   "bytes": 178,
+   "group": "core",
+   "sha256": "15b5528f798f76ff51ab41425eee9f9f18598dc4984a945641b20b6ae900bc56",
+   "about": "Fictional user to line mapping for row-level security practice"
+  },
+  "inventory/customers.csv": {
+   "rows": 8,
+   "columns": [
+    "CustomerID",
+    "CustomerName",
+    "Region"
+   ],
+   "bytes": 257,
+   "group": "inventory",
+   "sha256": "45a20081ae5a49a63e418807ad9e8a0f63c722efbc847ea0a26d054924b72428",
+   "about": "One row per customer"
+  },
+  "inventory/warehouses.csv": {
+   "rows": 2,
+   "columns": [
+    "WarehouseID",
+    "WarehouseName",
+    "Region"
+   ],
+   "bytes": 75,
+   "group": "inventory",
+   "sha256": "8e40b8651b826eb5eda39b8081f21850757b8dc4b68655c644c718f57bc04dd0",
+   "about": "One row per warehouse"
+  },
+  "inventory/inventory_snapshots.csv": {
+   "rows": 1260,
+   "columns": [
+    "SnapshotDate",
+    "ProductID",
+    "WarehouseID",
+    "OnHandUnits",
+    "SafetyStockUnits",
+    "AvgDailyDemand"
+   ],
+   "bytes": 37487,
+   "group": "inventory",
+   "sha256": "2eb6f2045c1399358dd50dd406752ed2309db1c8d0dfd3f257f6ffaa9f3b09b5",
+   "about": "One row per snapshot date, product and warehouse. A level, never summed across dates"
+  },
+  "inventory/order_lines.csv": {
+   "rows": 1514,
+   "columns": [
+    "OrderLineID",
+    "OrderID",
+    "OrderDate",
+    "CustomerID",
+    "ProductID",
+    "WarehouseID",
+    "OrderedUnits",
+    "PromisedDate"
+   ],
+   "bytes": 79826,
+   "group": "inventory",
+   "sha256": "a895d403a49ccc325ec4fd0b256988027b7e1708b1814637b74a272b05a41190",
+   "about": "One row per order line"
+  },
+  "inventory/shipments.csv": {
+   "rows": 1557,
+   "columns": [
+    "ShipmentID",
+    "OrderLineID",
+    "ShipDate",
+    "DeliveredDate",
+    "ShippedUnits"
+   ],
+   "bytes": 66325,
+   "group": "inventory",
+   "sha256": "11ff1f18897c66aa5a3febc3d1c9a0038c96b4c0eef5504961923b30e2fd5d58",
+   "about": "One row per shipment. An order line can have zero, one or several; blank DeliveredDate means in transit at the as-of date"
+  },
+  "lessons/shifts.csv": {
+   "rows": 2,
+   "columns": [
+    "Shift",
+    "Units",
+    "Defects"
+   ],
+   "bytes": 40,
+   "group": "lessons",
+   "sha256": "93024e7e96be02e31eb97064a80850c81f9d7e5e33b806c0dba17665a1ec9b7c",
+   "about": "First lesson: import as Production"
+  },
+  "lessons/shifts_practice.csv": {
+   "rows": 3,
+   "columns": [
+    "Shift",
+    "Units",
+    "Defects"
+   ],
+   "bytes": 50,
+   "group": "lessons",
+   "sha256": "fc5d405fe057b5a24a06d244cad49c38b6afa5cc26be505c585b5f5e8bb21f58",
+   "about": "First lesson, independent practice"
+  },
+  "lessons/shifts_zero.csv": {
+   "rows": 3,
+   "columns": [
+    "Shift",
+    "Units",
+    "Defects"
+   ],
+   "bytes": 47,
+   "group": "lessons",
+   "sha256": "f2bbb1b251e2ab2a73542e6db8a29457fcdcad99c4626b8a76d1e688110cff39",
+   "about": "First lesson plus a shift that made nothing"
+  },
+  "lessons/oee_validation.csv": {
+   "rows": 1,
+   "columns": [
+    "RunID",
+    "PlannedMinutes",
+    "DowntimeMinutes",
+    "IdealCycleMin",
+    "ProducedUnits",
+    "GoodUnits"
+   ],
+   "bytes": 99,
+   "group": "lessons",
+   "sha256": "a3d0e058792b2c8653364c40b3cfb27244af128c8a8d4c7b1c933e5b1a029ab5",
+   "about": "One constant-cycle run with a known OEE of 79.1667%"
+  },
+  "dirty/production_dirty.csv": {
+   "rows": 44,
+   "columns": [
+    "RunID",
+    "Date",
+    "Line",
+    "Shift",
+    "Units",
+    "Defects"
+   ],
+   "bytes": 1242,
+   "group": "dirty",
+   "sha256": "bfbc4f72a66b8a88840e2e261f5a1f9598928b54ab617467cdbe7dbc5ef63e99",
+   "about": "44 data rows with documented faults, see ISSUES.md"
+  },
+  "dirty/production_clean_expected.csv": {
+   "rows": 38,
+   "columns": [
+    "RunID",
+    "Date",
+    "Line",
+    "Shift",
+    "Units",
+    "Defects"
+   ],
+   "bytes": 1112,
+   "group": "dirty",
+   "sha256": "eb4b9604b527e6adb73ba8e18cedaa8ef7043880836ed4f31236696d1cb3d6a9",
+   "about": "Expected output after the documented repairs"
+  },
+  "dirty/extract_2025_01.csv": {
+   "rows": 3,
+   "columns": [
+    "RunID",
+    "Date",
+    "Line",
+    "Units",
+    "Defects"
+   ],
+   "bytes": 105,
+   "group": "dirty",
+   "sha256": "d30aadcfc37f63aee8121b58fd1d9b683cb8bb4d9abbcf953c951f5fe5723a31",
+   "about": "January extract"
+  },
+  "dirty/extract_2025_02.csv": {
+   "rows": 2,
+   "columns": [
+    "RunID",
+    "Date",
+    "LineID",
+    "Units",
+    "Defects"
+   ],
+   "bytes": 83,
+   "group": "dirty",
+   "sha256": "1d3fc6f6432dd64f02a0f06f1997962d95008477ec0fb3926011abc4511c9976",
+   "about": "February extract: Line was renamed LineID"
+  },
+  "dirty/extract_2025_03.csv": {
+   "rows": 3,
+   "columns": [
+    "RunID",
+    "Date",
+    "Line",
+    "Defects",
+    "Units",
+    "Operator"
+   ],
+   "bytes": 129,
+   "group": "dirty",
+   "sha256": "4355a6d3ec104bec90cc6ad279f8438937b62363c9ac24f3fd7a260b39087729",
+   "about": "March extract: columns reordered, extra Operator column, January run J3 repeated"
+  },
+  "dirty/monthly_wide.csv": {
+   "rows": 3,
+   "columns": [
+    "Line",
+    "Jan",
+    "Feb",
+    "Mar",
+    "Apr"
+   ],
+   "bytes": 81,
+   "group": "dirty",
+   "sha256": "efc9a5ebbfad920e71134cb70b3aadd735c2678374259f5991c282ea9ddc4876",
+   "about": "Spreadsheet-style table to unpivot; L3 has no February value"
+  }
+ }
+}
