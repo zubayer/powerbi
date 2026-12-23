@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-23. The local app is complete. The code is on GitHub. No website was published.
+Last update: 2026-12-23. The local app is complete. An earlier version is on GitHub. No website was published.
 
 **Next action for the learner:** start the app (see README) and open lesson 1.
 **Next action for a developer:** the open points under "Requirements" and "Not tested".
@@ -11,6 +11,8 @@ Last update: 2026-12-23. The local app is complete. The code is on GitHub. No we
 | --- | --- | --- |
 | Starts from zero, with what, why, how, when and where | Done | 36 lessons in `content/modules/`; `tests/content.test.mjs` checks that every lesson has all its parts |
 | Orientation, Power Query, modeling, DAX, visuals, reports, service, security and performance | Done | 12 modules, `solutions/curriculum-map.md` |
+| Detailed lesson: how to create a dashboard | Done | 13 stages in `content/dashboard.js`; `tests/dashboard.test.mjs` recalculates every number; test "build a dashboard" |
+| Easier start: three choices on the home page, step numbers, explained labels, glossary in the menu | Done | `src/views/home.js`, `src/views/lesson.js` |
 | Interactive practice with feedback, hints and fresh versions | Done | `src/`, tests "solve m01" to "solve m12" and "practice cases" |
 | Simulated industrial datasets | Done | `datasets/`, 19 of 19 data checks in `scripts/verify_data.py` |
 | Three portfolio projects with packs and answer keys | Done | `projects/`, `solutions/`, tests "project reports", "project pack" |
@@ -30,8 +32,8 @@ Run on 2026-12-23 on Linux with Node.js 22.24, Python 3.13 and Chromium through 
 | Command | Result |
 | --- | --- |
 | `python3 scripts/verify_data.py` | 19 of 19 checks passed |
-| `node --test tests/*.mjs` | 115 passed, 0 failed, 0 skipped |
-| `node tests/e2e.cjs` | 44 passed, 0 failed |
+| `node --test tests/*.mjs` | 123 passed, 0 failed, 0 skipped |
+| `node tests/e2e.cjs` | 45 passed, 0 failed |
 
 The browser tests open all pages and all lesson steps at 1440 px, 768 px and 390 px, in light and dark theme. They check sideways scrolling, headings, names of controls, contrast, console errors, links and downloads. They solve every guided exercise, every independent task and every checkpoint through the page.
 
