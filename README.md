@@ -15,7 +15,7 @@ You need **Python 3.8 or newer** and a current browser (Chrome, Edge, Firefox or
    | macOS | `start.command` | `python3 start.py` |
    | Linux | | `python3 start.py` |
 
-3. Your browser opens **http://localhost:8123**. Select **Start the first lesson**.
+3. Your browser opens **http://localhost:8123**. Select **Build a dashboard** for the click-by-click walkthrough, or **Start the first lesson** to learn each idea first.
 4. Keep the terminal window open while you learn. Press Ctrl+C to stop.
 
 **Power BI Desktop** is free, but it runs only on Windows. Install it from the Microsoft Store. On a Mac you can do all lessons in the browser and build the reports later on a Windows computer.
@@ -32,6 +32,7 @@ You need **Python 3.8 or newer** and a current browser (Chrome, Edge, Firefox or
 
 ## What is inside
 
+- **Build a dashboard:** 13 stages from an empty file to a finished page. One optional stage pins it to a real Power BI dashboard. Each step says what to click and what you should see. It has a file pack, a preview that grows with your page, help for common problems and a printable list of all steps.
 - **Learn:** 36 lessons in 12 modules, with 12 checkpoints. Each lesson has a problem, an explanation, an experiment, a worked example, guided practice, Desktop steps, an independent task and an interview question.
 - **Practice:** DAX playground, DAX error clinic, Power Query lab, relationship lab, slicer lab, chart challenge and OEE bench.
 - **Projects:** three portfolio projects with data packs, briefs, reference measures, build guides, control totals and answer keys.
@@ -52,7 +53,8 @@ Do this once after module 5, and again for each project. Write the date and your
 - [ ] Without filters: Good Units 5,318,287, Defect Rate 2.16%, OEE 79.8%, Event Minutes 302,891.
 - [ ] With Calendar[Year] = 2025: Good Units 2,651,602, Downtime Minutes 150,408, OEE 79.8%.
 - [ ] `inventory_measures.dax`: On Hand 13,433, On Time % 75.6%, Open Late Lines 119.
-- [ ] `plant-theme.json` imports in **View > Themes**.
+- [ ] `plant-theme.json` imports with **Design > Import theme** (older versions: **View > Themes**).
+- [ ] The walkthrough **Build a dashboard** works click by click, and the page shows 2,712,052 units, 2.23%, 150,408 minutes and 90.4% for 2025.
 - [ ] Drillthrough, Clear all slicers, bookmarks and tooltip pages work as described in module 8.
 - [ ] Row-level security shows 2,704,644 good units for `ana@example.com`.
 

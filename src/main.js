@@ -5,13 +5,14 @@ import * as home from './views/home.js';
 import * as lesson from './views/lesson.js';
 import * as practice from './views/practice.js';
 import * as projects from './views/projects.js';
+import * as build from './views/build.js';
 import * as review from './views/review.js';
 import * as reference from './views/reference.js';
 import * as career from './views/career.js';
 import * as progress from './views/progress.js';
 
-const ROUTES = { '': home.home, learn: home.path, lesson: lesson.lesson, checkpoint: lesson.checkpoint, practice: practice.view, projects: projects.view, review: review.view, glossary: reference.glossary, library: reference.library, interview: career.interview, assessment: career.assessment, progress: progress.view, about: progress.about };
-const NAV = [['learn', 'Learn', ['', 'learn', 'lesson', 'checkpoint']], ['practice', 'Practice', ['practice', 'library', 'glossary']], ['projects', 'Projects', ['projects']], ['review', 'Review', ['review', 'interview', 'assessment', 'progress']]];
+const ROUTES = { '': home.home, learn: home.path, lesson: lesson.lesson, checkpoint: lesson.checkpoint, build: build.view, practice: practice.view, projects: projects.view, review: review.view, glossary: reference.glossary, library: reference.library, interview: career.interview, assessment: career.assessment, progress: progress.view, about: progress.about };
+const NAV = [['learn', 'Learn', ['', 'learn', 'lesson', 'checkpoint']], ['build', 'Build a dashboard', ['build']], ['practice', 'Practice', ['practice']], ['projects', 'Projects', ['projects']], ['review', 'Review', ['review', 'interview', 'assessment', 'progress']], ['glossary', 'Glossary', ['glossary', 'library']]];
 const app = document.getElementById('app'); clear(app);
 const nav = h('nav', { 'aria-label': 'Main' }, NAV.map(([k, t]) => h('a', { href: '#/' + k, 'data-k': k }, t)));
 const theme = () => document.documentElement.dataset.theme;
