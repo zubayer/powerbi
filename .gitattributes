@@ -1,0 +1,2 @@
+# The files must stay byte-identical, because the tests compare checksums.
+* -text

@@ -38,7 +38,7 @@ test('showing the answer also requires a fresh version', async p => { await go(p
 module.exports = { test, go, state, solve, ref, U, KEY, ROOT, assert, fs, path };
 if (fs.existsSync(path.join(__dirname, 'e2e-more.cjs'))) require('./e2e-more.cjs');
 if (require.main === module) (async () => {
-  const srv = spawn('python3', ['start.py', '--no-browser', '--port', PORT], { cwd: ROOT, stdio: 'ignore' }); await new Promise(r => setTimeout(r, 900)); const b = await chromium.launch(); let ok = 0, bad = 0;
+  const srv = spawn('python3', ['start.py', '--no-browser', '--port', PORT], { cwd: ROOT, stdio: 'ignore' }); for (let i = 0; i < 100; i++) { try { await fetch(U); break; } catch { await new Promise(r => setTimeout(r, 100)); } } const b = await chromium.launch(); let ok = 0, bad = 0;
   const todo = T.filter(([n]) => !only || n.includes(only)), run = async ([n, f]) => { const c = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }), p = await c.newPage(), errs = []; p.setDefaultTimeout(10000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); const t0 = Date.now();
     try { await f(p, c, b); assert.deepEqual(errs, [], 'console errors'); ok++; console.log(`ok   ${n} (${Date.now() - t0} ms)`); } catch (e) { bad++; console.log(`FAIL ${n}\n     ${String(e.message).split('\n').slice(0, 14).join('\n     ')}`); } await c.close(); };
   await Promise.all([...Array(+(process.env.JOBS || 4))].map(async () => { while (todo.length) await run(todo.shift()); }));

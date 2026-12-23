@@ -3,6 +3,7 @@
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
 import { MEASURES, INV_MEASURES, quoted } from '../content/measures.js';
 import { PROJECTS, MEMO, DESIGN_RULES } from '../content/projects.js';
+import { MODULES } from '../content/index.js';
 import { importM, PARAM_M, PLANT_QUERIES, INV_QUERIES, DICT } from '../content/dictionary.js';
 import { formatValue } from '../src/engine/dax.js';
 const ROOT = fileURLToPath(new URL('../', import.meta.url)), i = process.argv.indexOf('--out'), OUT = i > 0 ? path.resolve(process.argv[i + 1]) : ROOT;
@@ -40,4 +41,6 @@ for (const p of PROJECTS) { const D = docs(p); for (const [f, s] of Object.entri
   const qs = (p.model === 'plant' ? PLANT_QUERIES : INV_QUERIES).filter(([, f]) => p.files.includes(f)), ms = p.measures.map(n => ALL[n]);
   const E = { ...D, 'decision-memo-template.md': MEMO, 'plant-theme.json': fs.readFileSync(path.join(OUT, 'datasets/powerbi/plant-theme.json')), 'import_queries.m.txt': imports(qs, p.title + ' project'), 'measures.dax': script(ms, p.title + ' measures', `EVALUATE\nROW(\n${ms.slice(0, 4).map(m => `    "${m.name}", [${m.name}]`).join(',\n')}\n)`), ...Object.fromEntries(p.files.map(f => ['datasets/' + f, fs.readFileSync(path.join(ROOT, 'datasets', f))])) };
   put(`projects/packs/${p.id}.zip`, zip(Object.entries(E).sort(([a], [b]) => a < b ? -1 : 1).map(([n, d]) => [`${p.id}/${n}`, d]))); }
+const kinds = { dax: 'DAX formula', number: 'calculation', choice: 'decision', match: 'matching', order: 'ordering', pq: 'transformation', model: 'relationships', visual: 'chart', rows: 'row selection', text: 'written answer' }, kind = t => [...new Set(t.parts.map(p => kinds[p.type]))].join(', ');
+put('solutions/curriculum-map.md', `# Curriculum map\n\nEach objective, where it is practiced, where the solution is, how it is assessed and which source it uses. The PL-300 area is for orientation only.\n\nThe solution of each exercise is behind **Show answer** in the lesson. The Desktop result is in the step **In Power BI Desktop**.\n\n${MODULES.map((m, n) => `## ${n + 1}. ${m.title}\n\n${tbl(['Lesson', 'Objective', 'Guided exercise', 'Independent task', 'Reviews', 'PL-300 area', 'Sources'], m.lessons.map(l => [`${l.id} ${l.title}`, l.objective, kind(l.guided), kind(l.own(0)), l.review.length + ' questions', [].concat(l.pl300).join(', '), l.sources.map(s => `[${s.t}](${s.u})`).join('<br>')]))}\n\nAssessment: checkpoint ${m.checkpoint.id}, ${m.checkpoint.title} (${kind(m.checkpoint.own(0))}).`).join('\n\n')}\n`);
 console.log('Wrote resources, templates, answer keys and project packs to', OUT);
