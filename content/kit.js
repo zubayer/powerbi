@@ -22,3 +22,12 @@ const ML = 'https://learn.microsoft.com/en-us/';
 export const learn = (t, path) => ({ t, u: ML + path });
 export const sum = (rows, i) => rows.reduce((a, r) => a + (r[i] || 0), 0);
 export const r2 = (x, d = 2) => +x.toFixed(d);
+/** Raw text rows, as a CSV delivers them. Everything is text until a type step runs. */
+export const raw = (name, columns, lines) => ({ name, columns: columns.split(','), rows: lines.trim().split('\n').map(l => l.split(',').map((x, i) => i === 0 ? x.replace(/^ {2,}/, '') : x)) });
+/** Typed table for transformation tasks: tt('Runs', 'RunID,Units:whole', rows). */
+export const tt = (name, columns, rows) => ({ name, columns: columns.split(',').map(c => { const [n, type = 'text'] = c.split(':'); return { name: n, type }; }), rows });
+const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+/** Continuous daily calendar for full years. */
+export const calendar = (y0, y1) => { const rows = []; for (let d = Date.UTC(y0, 0, 1); d <= Date.UTC(y1, 11, 31); d += 864e5) { const x = new Date(d), m = x.getUTCMonth(); rows.push([x.toISOString().slice(0, 10), x.getUTCFullYear(), MN[m], m + 1, x.getUTCFullYear() * 100 + m + 1]); } return { name: 'Calendar', columns: ['Date', 'Year', 'Month', 'MonthNumber', 'YearMonth'], rows }; };
+/** Two runs per month from a list of monthly totals, split 40/60, starting at yyyy-01. */
+export const monthlyRuns = (name, y0, totals, col = 'Units') => ({ name, columns: ['Date', col], rows: totals.flatMap((v, i) => { const y = y0 + Math.floor(i / 12), m = String(i % 12 + 1).padStart(2, '0'); return v == null ? [] : [[`${y}-${m}-06`, Math.round(v * 0.4)], [`${y}-${m}-20`, v - Math.round(v * 0.4)]]; }) });

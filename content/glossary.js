@@ -47,7 +47,7 @@ G('Measure', 'A DAX calculation that is evaluated when a visual needs it, using 
 G('Merge', 'Adding columns from another table by matching a key, like a database join.', 'Add ideal cycle time to each run.'),
 G('Null', 'Power Query\'s marker for a missing value. After loading, DAX shows it as blank.', 'Nobody typed the scrap count.'),
 G('OEE', 'Overall equipment effectiveness: availability × performance × quality. The share of planned time that produced good units at ideal speed.', '87.5% × 95.2% × 95% = 79.2%.'),
-G('On-time delivery', 'The share of eligible order lines delivered in full by the promised date. The denominator must be written down.', '1,131 of 1,496 lines due by the as-of date.'),
+G('On-time delivery', 'The share of eligible order lines delivered in full by the promised date. The denominator must be written down.', '1,122 of 1,484 lines due by the as-of date.'),
 G('Pareto', 'Sorting causes from largest to smallest with a cumulative share, to see which few cause most of the loss.', 'Two of eight reasons cause 68% of downtime.'),
 G('Performance', 'Ideal time for the units produced divided by actual run time. It measures speed loss.', '800 × 0.5 ÷ 420 = 95.2%.'),
 G('Performance Analyzer', 'A pane in Desktop that times how long each visual takes and splits it into DAX query, visual display and other.', 'Optimize ribbon, Performance Analyzer.'),

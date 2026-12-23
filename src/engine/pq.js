@@ -87,7 +87,7 @@ export function compareTables(got, want, { types = true } = {}) {
   if (miss.length) issues.push(`Missing column${miss.length > 1 ? 's' : ''}: ${miss.join(', ')}.`); if (extra.length) issues.push(`Unexpected column${extra.length > 1 ? 's' : ''}: ${extra.join(', ')}.`);
   if (issues.length) return issues;
   if (types) for (const c of want.columns) if (c.type && c.type !== 'any') { const g = got.columns.find(x => x.name === c.name); if (g.type !== c.type) issues.push(`${c.name} is typed as ${TYPE_LABEL[g.type]}, expected ${TYPE_LABEL[c.type]}.`); }
-  const errs = got.rows.flat().filter(isErr).length; if (errs) issues.push(`${errs} cell${errs > 1 ? 's' : ''} still contain an error.`);
+  const errs = got.rows.flat().filter(isErr).length; if (errs > want.rows.flat().filter(isErr).length) issues.push(`${errs} cell${errs > 1 ? 's' : ''} still contain an error.`);
   if (got.rows.length !== want.rows.length) issues.push(`You have ${got.rows.length} rows, expected ${want.rows.length}.`);
   const norm = t => t.rows.map(r => wn.map(n => { const v = r[t.columns.findIndex(c => c.name === n)]; return v === null ? '\u0000' : isErr(v) ? 'E' : String(v); }).join('\u0001')).sort();
   if (!issues.length) { const a = norm(got), b = norm(want), i = a.findIndex((x, j) => x !== b[j]); if (i >= 0) { const bad = a.filter(x => !b.includes(x)); issues.push(`${bad.length || 1} row${bad.length > 1 ? 's' : ''} differ from the expected values. Example: ${(bad[0] || a[i]).split('\u0001').map(x => x === '\u0000' ? 'null' : x).join(', ')}.`); } }
