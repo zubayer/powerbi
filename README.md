@@ -98,11 +98,11 @@ For the browser tests, install Playwright once with `npm install --no-save playw
 
 ## Put it online later
 
-Nothing was published. When you want to, any host for static files works, because all links are relative.
+No website was published. When you want one, any host for static files works, because all links are relative.
 
 **GitHub Pages (free for public repositories):**
 
-1. Create a repository and push this folder to the branch `main`.
+1. Push this folder to a repository, on the branch `main`.
 2. Open **Settings > Pages**. Source: **Deploy from a branch**, branch `main`, folder `/ (root)`.
 3. Wait for the address that GitHub shows, and open it.
 

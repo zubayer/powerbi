@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-23. The local app is complete. Nothing was published, pushed or deployed.
+Last update: 2026-12-23. The local app is complete. The code is on GitHub. No website was published.
 
 **Next action for the learner:** start the app (see README) and open lesson 1.
 **Next action for a developer:** the open points under "Requirements" and "Not tested".
@@ -21,7 +21,7 @@ Last update: 2026-12-23. The local app is complete. Nothing was published, pushe
 | Simulation is clearly separate from Power BI | Done | A label on each lab; README; no .pbix file |
 | Runs offline and from a subfolder | Done | test "works in a subfolder and makes no outside requests" |
 | Check in real Power BI Desktop | **Open** | Needs a Windows PC, see below |
-| Publish | **Open** | Needs permission from the owner; steps are in README |
+| Publish as a website | **Open** | Needs permission from the owner; steps are in README |
 
 ## Test results
 
