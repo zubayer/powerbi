@@ -11,9 +11,22 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div id="app"><main id="main" tabindex="-1"><h1>Power BI Learning Lab</h1><p id="boot">Loading. If this message stays, the page was opened as a file. Start the lab with <code>python start.py</code> and open <code>http://localhost:8123</code>.</p></main></div>
+<div id="app"><main id="main" tabindex="-1"><h1>Power BI Learning Lab</h1><div id="boot" role="status"><p>Loading the lab…</p></div></main></div>
+<script>
+// Start-up messages. main.js replaces them. Local instructions appear only when the page was opened as a file.
+(function () {
+  var box = document.getElementById('boot'), failed = false;
+  function show(html) { if (document.getElementById('boot')) box.innerHTML = html; }
+  window.bootFailed = function () {
+    if (location.protocol === 'file:' || failed) return; failed = true;
+    show('<p><strong>The lab could not load.</strong> One of its files did not arrive. This is usually a short connection problem, or a browser extension that blocks scripts. Your saved progress is not affected.</p><p><button type="button" class="btn primary" onclick="location.reload()">Try again</button></p><p>If it happens again, check your connection, or open the page in a private window without extensions.</p>');
+  };
+  if (location.protocol === 'file:') show('<p><strong>This page was opened as a file, so the browser blocks its modules.</strong> Start the lab from its folder with <code>python3 start.py</code> (Windows: <code>py start.py</code>) and open <code>http://localhost:8123</code>.</p>');
+  else setTimeout(function () { if (!failed) show('<p>Still loading. The connection is slow, and the lab opens by itself when its files arrive.</p>'); }, 6000);
+})();
+</script>
 <div id="live" class="sr" aria-live="polite"></div>
 <noscript><p>This learning lab needs JavaScript. It runs on your own computer and sends nothing anywhere.</p></noscript>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/main.js" onerror="bootFailed()"></script>
 </body>
 </html>

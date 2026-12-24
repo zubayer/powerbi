@@ -1,12 +1,12 @@
 // Core labs, used in lessons, tasks and the Practice area. All results come from the engines in src/engine.
-import { h, clear, uid, dataTable, select, segmented, code, highlight, show, inline, copyBtn, card } from '../ui.js';
+import { h, clear, uid, dataTable, select, segmented, code, highlight, show, inline, copyBtn, card, ERROR_KIND } from '../ui.js';
 import { Model, evaluate, visual, makeContext, splitDefinition, DaxError, formatValue, visibleRows, SUPPORTED } from '../engine/dax.js';
 import { OPS, JOINS, TYPES, TYPE_LABEL, runSteps, toM, profile, isErr } from '../engine/pq.js';
 import { buildModel, pqTables, daxCells } from '../grade.js';
 import * as C from '../charts.js';
 export const simTag = (t = 'Browser practice engine, not Power BI') => h('span', { cls: 'sim', title: 'This runs a small teaching engine in your browser. Build the same thing in Power BI Desktop to verify it there.' }, t);
 const colShort = c => c.replace(/.*\[|\]/g, '');
-const errBox = e => h('div', { cls: 'fb err' }, h('strong', null, '! Formula error. '), h('span', null, e.message), e.hint ? h('p', { html: inline(e.hint) }) : null);
+const errBox = e => h('div', { cls: 'fb err' }, h('strong', null, `! ${ERROR_KIND[e.kind] || 'Formula error'}. `), h('span', null, e.message), e.hint ? h('p', { html: inline(e.hint) }) : null);
 export const guard = f => { try { return f(); } catch (e) { if (e instanceof DaxError || e.name === 'DaxError' || /column|table|filter/i.test(e.message)) return errBox(e); throw e; } };
 
 /* ---- slicers ---- */
@@ -25,7 +25,7 @@ export function daxLab(el, cfg, ctx = {}) {
   function run() {
     clear(out); if (!src.trim()) { out.append(h('p', { cls: 'muted' }, 'Write a formula, then run it.')); return; }
     out.append(guard(() => { const { name, expr } = splitDefinition(src), by = cfg.by || [], v = visual(m0, { by, measures: [expr], filters: state, total: true }); const lab = name || 'Result';
-      return h('div', null, by.length ? dataTable({ columns: [...by.map(colShort), lab], rows: [...v.rows.map(r => [...r.keys.map(k => k ?? '(Blank)'), r.values[0]]), ['Total', ...by.slice(1).map(() => ''), v.total[0]]], formats: { [lab]: cfg.format } }, { download: false, highlight: (r, i) => i === v.rows.length ? true : null }) : card(lab, formatValue(v.total[0], cfg.format))); }));
+      return h('div', null, by.length ? dataTable({ columns: [...by.map(colShort), lab], rows: [...v.rows.map(r => [...r.keys.map(k => k ?? '(Blank)'), r.values[0]]), ['Total', ...by.slice(1).map(() => ''), v.total[0]]], formats: { [lab]: cfg.format } }, { download: false, highlight: (r, i) => i === v.rows.length ? true : null }) : card(lab, formatValue(v.total[0], cfg.format)), v.total[0] === null ? h('p', { cls: 'small', html: '<strong>Valid blank result.</strong> The formula works, but there is no value to show for this selection. Blank is not zero and not an error.' }) : null); }));
   }
   el.append(h('div', { cls: 'lab dax' }, h('div', { cls: 'lab-h' }, h('strong', null, cfg.title || 'DAX practice'), simTag()), cfg.showTables === false ? null : h('details', { cls: 'src' }, h('summary', null, 'See the data'), Object.entries(M.tables).map(([n, t]) => dataTable({ name: n, ...t }, { max: 12 }))), fields, cfg.slicers ? slicerRow(m0, cfg.slicers, state, run) : null, h('label', { for: id, cls: 'lbl' }, 'Your formula'), ta, h('div', { cls: 'row' }, h('button', { type: 'button', cls: 'btn', onClick: run }, 'Run'), h('span', { cls: 'muted small' }, 'Ctrl+Enter also runs it')), out));
   if (cfg.autorun !== false && src.trim()) run(); return { get: () => src, set: v => { src = ta.value = v; ta.rows = Math.max(3, v.split('\n').length + 1); run(); }, run };
