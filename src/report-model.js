@@ -1,14 +1,9 @@
 // The learner's one-page report as plain data: allowed choices, validation of saved drafts, and totals
 // recalculated with ordinary loops, separate from the DAX engine. No DOM and no network here.
+import { FIELDS, SLICERS, MEASURE_NAMES, COLUMNS, AGGS, CHART_TYPES, UNITS } from './report-fields.js'; export { FIELDS, SLICERS, MEASURE_NAMES, COLUMNS, AGGS, CHART_TYPES, UNITS };
+import { cleanDoc } from './studio/model.js';
 export const REPORT_VERSION = 1, REPORT_KIND = 'browser-report';
-export const FIELDS = { 'Line[LineName]': 'Line', 'Shift[ShiftName]': 'Shift', 'Product[ProductName]': 'Product', 'Calendar[YearMonth]': 'Month', 'Reason[Reason]': 'Stop reason' };
-export const SLICERS = ['Line[LineName]', 'Shift[ShiftName]', 'Product[ProductName]'];
-export const MEASURE_NAMES = ['Total Units', 'Good Units', 'Defective Units', 'Defect Rate', 'Planned Minutes', 'Downtime Minutes', 'Run Minutes', 'Availability', 'Performance', 'OEE', 'Runs', 'Stops', 'Event Minutes', 'Target Units', 'Variance %'];
-export const COLUMNS = { 'Production[ProducedUnits]': 'Units per run', 'Production[DefectiveUnits]': 'Defects per run', 'Production[DowntimeMinutes]': 'Downtime per run', 'Downtime[DurationMinutes]': 'Minutes per stop' };
-export const AGGS = { SUM: 'Sum', AVERAGE: 'Average', MAX: 'Maximum', MIN: 'Minimum', COUNT: 'Count' };
-export const CHART_TYPES = { bar: 'Bar chart', column: 'Column chart', line: 'Line chart', table: 'Table', pareto: 'Pareto chart' };
 export const CARD_SLOTS = 4, CHART_SLOTS = 4;
-export const UNITS = { 'Total Units': 'units', 'Good Units': 'units', 'Defective Units': 'units', 'Defect Rate': '% of units', 'Planned Minutes': 'minutes', 'Downtime Minutes': 'minutes', 'Run Minutes': 'minutes', Availability: '% of planned minutes', Performance: '% of run minutes', OEE: '% of planned minutes', Runs: 'runs', Stops: 'stop events', 'Event Minutes': 'minutes', 'Target Units': 'good units', 'Variance %': '% of target' };
 const TIME = ['2024', '2025', 'all'], EVENT = new Set(['Stops', 'Event Minutes']), isEventCol = v => /:Downtime\[/.test(v);
 /** A value is a measure name, or AGG:Table[Column] when the learner chooses a column and an aggregation. */
 export const splitValue = v => { const m = /^([A-Z]+):(.+)$/.exec(v || ''); return m && AGGS[m[1]] && COLUMNS[m[2]] ? { agg: m[1], col: m[2] } : null; };
@@ -34,6 +29,7 @@ export function cleanReport(x) {
   if (isObj(x.reco)) { r.reco = { reason: str(x.reco.reason, 60), line: str(x.reco.line, 60), cut: Number.isFinite(x.reco.cut) ? Math.min(50, Math.max(5, Math.round(x.reco.cut))) : 25, action: str(x.reco.action, 600) }; }
   r.limit = str(x.limit, 600); r.talk = str(x.talk, 2000);
   if (isObj(x.evidence)) for (const [k, e] of Object.entries(x.evidence)) if (/^d(0[1-9]|1\d|20)$/.test(k) && isObj(e) && typeof e.t === 'string') r.evidence[k] = { t: e.t.slice(0, 400), at: Number.isFinite(e.at) ? e.at : 0 };
+  if (x.studio !== undefined) { const d = cleanDoc(x.studio); if (d && d.data === 'plant') r.studio = d; }
   return r;
 }
 export const reportFile = r => JSON.stringify({ app: 'powerbi-learning-lab', kind: REPORT_KIND, version: REPORT_VERSION, note: 'Layout of a browser simulation with synthetic data. This is not a Power BI file.', report: r }, null, 1);
@@ -69,7 +65,7 @@ const div = (a, b) => b ? a / b : null, some = (n, v) => n ? v : null;
 export function independentValue(def, r, v, extra) {
   const o = tally(def, r, extra), s = splitValue(v);
   if (s) { const a = o.list[s.col]; if (!a.length) return null; const t = a.reduce((x, y) => x + y, 0); return { SUM: t, AVERAGE: t / a.length, MAX: a.reduce((x, y) => Math.max(x, y)), MIN: a.reduce((x, y) => Math.min(x, y)), COUNT: a.length }[s.agg]; }
-  return { 'Total Units': some(o.runs, o.units), 'Good Units': some(o.runs, o.good), 'Defective Units': some(o.runs, o.bad), 'Defect Rate': div(o.bad, o.units), 'Planned Minutes': some(o.runs, o.planned), 'Downtime Minutes': some(o.runs, o.down), 'Run Minutes': some(o.runs, o.planned - o.down), Availability: div(o.planned - o.down, o.planned), Performance: div(o.ideal, o.planned - o.down), OEE: div(o.idealGood, o.planned), Runs: some(o.runs, o.runs), Stops: some(o.stops, o.stops), 'Event Minutes': some(o.stops, o.minutes), 'Target Units': some(o.target, o.target), 'Variance %': o.target ? (o.good - o.target) / o.target : null }[v];
+  return { 'Total Units': some(o.runs, o.units), 'Good Units': some(o.runs, o.good), 'Defective Units': some(o.runs, o.bad), 'Defect Rate': div(o.bad, o.units), 'Planned Minutes': some(o.runs, o.planned), 'Downtime Minutes': some(o.runs, o.down), 'Run Minutes': some(o.runs, o.planned - o.down), Availability: div(o.planned - o.down, o.planned), Performance: div(o.ideal, o.planned - o.down), 'Lost Minutes': some(o.runs, o.planned - o.idealGood), OEE: div(o.idealGood, o.planned), Runs: some(o.runs, o.runs), Stops: some(o.stops, o.stops), 'Event Minutes': some(o.stops, o.minutes), 'Target Units': some(o.target, o.target), 'Variance %': o.target ? (o.good - o.target) / o.target : null }[v];
 }
 /** Observed minutes and the estimate that follows from them. The two are never added together. */
 export function effect(def, r) {

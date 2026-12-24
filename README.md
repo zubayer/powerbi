@@ -45,6 +45,10 @@ You need **Python 3.8 or newer** and a current browser (Chrome, Edge, Firefox or
 
 - **10-minute plan:** each session has six steps: predict, watch, practice, on your own, explain, save. Every day has one DAX example with the arithmetic, a step-by-step screen simulation and a small report change. The time is a plan, not a measured value. A session never marks a lesson of the full course as passed.
 - **Browser report:** one manufacturing page that grows with the sessions. You choose values, charts and slicers, check the totals, print one A4 page, and save or reopen the report as a JSON file. It is a browser simulation with synthetic data, not a Power BI file.
+- **Report Studio:** build visuals by hand on a report page: insert, place fields, format, filter, move and resize, with undo. It uses the same report as the simple builder. Start with `#/studio`.
+- **Hands-on practice:** one action for each of the 20 days, in five stages: watch, follow, build alone, explain, revisit.
+- **Practice workspace:** a simulation of pinning visuals to a dashboard. Nothing is uploaded, and sharing is switched off.
+- **Final challenge:** an empty page, a manager's request, and a check with 100 points. It has a print page and a JSON file.
 - **Build a dashboard:** 13 stages from an empty file to a finished page. One optional stage pins it to a real Power BI dashboard. Each step says what to click and what you should see. It has a file pack, a preview that grows with your page, help for common problems and a printable list of all steps.
 - **Learn:** 36 lessons in 12 modules, with 12 checkpoints. Each lesson has a problem, an explanation, an experiment, a worked example, guided practice, Desktop steps, an independent task and an interview question.
 - **Practice:** DAX playground, DAX error clinic, Power Query lab, relationship lab, slicer lab, chart challenge and OEE bench.
@@ -80,6 +84,7 @@ All control totals are in `solutions/reference_values.json`. If a value differs,
 index.html        the app
 src/              app code: views, labs, and the DAX, Power Query and CSV engines
 content/daily/    the 20 sessions of the 10-minute plan
+content/studio/   the hands-on actions and the Power BI click paths
 content/          lessons, practice cases, projects, glossary and measures
 styles/ assets/   design and the local font files
 datasets/         simulated CSV files, code for Power BI, and manifest.json
@@ -89,6 +94,7 @@ scripts/          generators and the independent check
 tests/            automated tests
 STATUS.md         requirements, evidence and open points
 V2_STATUS.md      record of the 10-minute plan update
+V3_STATUS.md      record of the Report Studio update, open checks and release sequence
 ```
 
 ## Change or extend it
@@ -112,6 +118,8 @@ node scripts/build_resources.mjs      # DAX and M files, packs and answer keys
 node --test tests/*.mjs               # engines, content, data, projects
 node tests/e2e.cjs                    # browser tests, needs the playwright package
 node tests/e2e.cjs "day 2"            # only the browser tests with this text in the name
+node scripts/smoke.cjs                # short release check of this folder under /powerbi/
+node scripts/smoke.cjs https://zubayer.github.io/powerbi/   # the same check on the public site
 ```
 
 For the browser tests, install Playwright once with `npm install --no-save playwright` and `npx playwright install chromium`. The app itself has no dependencies.

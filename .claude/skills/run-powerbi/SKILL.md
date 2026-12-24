@@ -46,7 +46,7 @@ Screenshots go to `/tmp/powerbi-shots/` (change it with `OUT=dir`). **Open them 
 | `cards`, `text [css]`, `state`, `eval <js>` | print KPI cards, text, saved progress, or a result |
 | `width <px>`, `theme`, `reload`, `ss [name]` | phone width, dark theme, reload, full-page screenshot |
 
-Routes: `daily`, `daily/1` to `daily/20`, `daily/2/3` (day, step 1 to 6), `report`, `report/print`, `learn`, `build`, `build/1` to `build/13`, `build/all`, `lesson/m01-l1/3` (module, lesson, step 1 to 8), `checkpoint/m01-cp`, `practice/dax`, `projects/manufacturing/report`, `glossary`, `library`, `review`, `progress`. The full list is `PAGES` in `tests/e2e-more.cjs`.
+Routes: `daily`, `daily/1` to `daily/20`, `daily/2/3` (day, step 1 to 6), `report`, `report/print`, `studio` (first build), `studio/again`, `studio/report`, `hands`, `hands/8/2` (day, stage 1 to 5), `service`, `service/report`, `service/dash/1`, `challenge` with `/report`, `/dashboard`, `/answer`, `/check`, `/print`, `learn`, `build`, `build/1` to `build/13`, `build/all`, `lesson/m01-l1/3` (module, lesson, step 1 to 8), `checkpoint/m01-cp`, `practice/dax`, `projects/manufacturing/report`, `glossary`, `library`, `review`, `progress`. The full list is `PAGES` in `tests/e2e-more.cjs`.
 
 ## Calculate without the browser
 
@@ -76,7 +76,7 @@ node tests/e2e.cjs "build a dashboard"
 node tests/e2e.cjs
 ```
 
-The second line runs only the browser tests whose name contains the text. The full browser run takes about 65 seconds.
+The second line runs only the browser tests whose name contains the text. The full browser run takes about 100 seconds. `node scripts/smoke.cjs [url]` is a short release check: without a URL it serves this folder under `/powerbi/`.
 
 ## Run (human path)
 
@@ -84,6 +84,7 @@ The second line runs only the browser tests whose name contains the text. The fu
 
 ## Gotchas
 
+- **Studio tests:** `document.querySelector('.studio').studio` is the open editor. Marked controls have the class `hot`, and `tests/studio-drive.cjs` follows them. After a hash change, wait for text of the new page before you read the saved state.
 - **The browser is not Power BI.** The labs use a small engine. Never report a result from here as a Power BI Desktop result.
 - **Use a `.cjs` file for Playwright.** The global package is found by `require`, not by `import`.
 - **`el.append(null)` prints the word "null".** The helper `h()` skips null, the DOM method does not. This put a visible "null" on the page of the walkthrough. Use `''` in `el.append(...)`.

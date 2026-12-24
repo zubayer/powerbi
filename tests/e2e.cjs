@@ -38,7 +38,7 @@ test('hint blocks the pass, fresh version passes, progress survives reload', asy
 });
 test('showing the answer also requires a fresh version', async p => { await go(p, 'lesson/m01-l3/7'); await p.getByRole('button', { name: 'Show answer' }).click(); assert.ok(await p.locator('.solution').innerText()); await solve(p, 'm01-l3', 0); assert.ok(!(await state(p)).lessons['m01-l3'].passed); });
 module.exports = { dayRef, test, go, state, solve, ref, U, KEY, ROOT, assert, fs, path };
-require('./e2e-more.cjs'); require('./e2e-daily.cjs');
+require('./e2e-more.cjs'); require('./e2e-daily.cjs'); require('./e2e-studio.cjs');
 if (require.main === module) (async () => {
   const srv = spawn('python3', ['start.py', '--no-browser', '--port', PORT], { cwd: ROOT, stdio: 'ignore' }); for (let i = 0; i < 100; i++) { try { await fetch(U); break; } catch { await new Promise(r => setTimeout(r, 100)); } } const b = await chromium.launch(); let ok = 0, bad = 0;
   const todo = T.filter(([n]) => !only || n.includes(only)), run = async ([n, f]) => { const c = await b.newContext({ viewport: { width: 1440, height: 900 }, acceptDownloads: true }), p = await c.newPage(), errs = []; p.setDefaultTimeout(10000); p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text())); const t0 = Date.now();

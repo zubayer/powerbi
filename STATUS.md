@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-24. The app is complete, with a 20-day plan of short sessions and a browser report. The details of that update are in `V2_STATUS.md`.
+Last update: 2026-12-24. The app is complete, with a 20-day plan, a browser report and the Report Studio (version 3.0). The details are in `V2_STATUS.md` and `V3_STATUS.md`.
 
 **Online:** https://zubayer.github.io/powerbi/ shows the default branch, which is an older version than this folder.
 **Local:** `python3 start.py` (Windows: `py start.py`), then http://localhost:8123.
@@ -17,6 +17,7 @@ Last update: 2026-12-24. The app is complete, with a 20-day plan of short sessio
 | Detailed lesson: how to create a dashboard | Done | 13 stages in `content/dashboard.js`; `tests/dashboard.test.mjs` recalculates every number; test "build a dashboard" |
 | 20 sessions of about ten minutes, without Power BI Desktop | Done | `content/daily/`, `tests/daily.test.mjs`, `tests/e2e-daily.cjs` |
 | One-page browser report with checks, print and JSON file | Done | `src/views/report.js`, `tests/report.test.mjs` |
+| Report Studio, 20 hands-on actions, practice dashboard, final challenge | Done | `src/studio/`, `tests/studio.test.mjs`, `tests/e2e-studio.cjs`, `V3_STATUS.md` |
 | Easier start: choice between plan and full course, step numbers, explained labels, glossary in the menu | Done | `src/views/home.js`, `src/views/lesson.js` |
 | Interactive practice with feedback, hints and fresh versions | Done | `src/`, tests "solve m01" to "solve m12" and "practice cases" |
 | Simulated industrial datasets | Done | `datasets/`, 19 of 19 data checks in `scripts/verify_data.py` |
@@ -37,8 +38,8 @@ Run on 2026-12-24 on Linux with Node.js 22.24, Python 3.13 and Chromium through 
 | Command | Result |
 | --- | --- |
 | `python3 scripts/verify_data.py` | 19 of 19 checks passed |
-| `node --test tests/*.mjs` | 151 passed, 0 failed, 0 skipped |
-| `node tests/e2e.cjs` | 58 passed, 0 failed |
+| `node --test tests/*.mjs` | 164 passed, 0 failed, 0 skipped |
+| `node tests/e2e.cjs` | 83 passed, 0 failed |
 
 The browser tests open all pages and all lesson steps at 1440 px, 768 px and 390 px, in light and dark theme. They check sideways scrolling, headings, names of controls, contrast, console errors, links and downloads. They solve every guided exercise, every independent task and every checkpoint through the page.
 
