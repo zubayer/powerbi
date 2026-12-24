@@ -5,13 +5,20 @@ import * as home from './views/home.js';
 import * as lesson from './views/lesson.js';
 import * as practice from './views/practice.js';
 import * as projects from './views/projects.js';
+import * as build from './views/build.js';
 import * as review from './views/review.js';
 import * as reference from './views/reference.js';
 import * as career from './views/career.js';
+import * as daily from './views/daily.js';
+import * as report from './views/report.js';
 import * as progress from './views/progress.js';
+import * as studio from './views/studio.js';
+import * as hands from './views/hands.js';
+import * as service from './views/service.js';
+import * as challenge from './views/challenge.js';
 
-const ROUTES = { '': home.home, learn: home.path, lesson: lesson.lesson, checkpoint: lesson.checkpoint, practice: practice.view, projects: projects.view, review: review.view, glossary: reference.glossary, library: reference.library, interview: career.interview, assessment: career.assessment, progress: progress.view, about: progress.about };
-const NAV = [['learn', 'Learn', ['', 'learn', 'lesson', 'checkpoint']], ['practice', 'Practice', ['practice', 'library', 'glossary']], ['projects', 'Projects', ['projects']], ['review', 'Review', ['review', 'interview', 'assessment', 'progress']]];
+const ROUTES = { '': home.home, learn: home.path, daily: daily.view, report: report.view, studio: studio.view, hands: hands.view, service: service.view, challenge: challenge.view, lesson: lesson.lesson, checkpoint: lesson.checkpoint, build: build.view, practice: practice.view, projects: projects.view, review: review.view, glossary: reference.glossary, library: reference.library, interview: career.interview, assessment: career.assessment, progress: progress.view, about: progress.about };
+const NAV = [['learn', 'Learn', ['', 'learn', 'daily', 'lesson', 'checkpoint', 'build', 'glossary', 'library']], ['practice', 'Practice', ['practice', 'studio', 'hands', 'service']], ['projects', 'Projects', ['projects', 'report', 'challenge']], ['review', 'Review', ['review', 'interview', 'assessment', 'progress']]];
 const app = document.getElementById('app'); clear(app);
 const nav = h('nav', { 'aria-label': 'Main' }, NAV.map(([k, t]) => h('a', { href: '#/' + k, 'data-k': k }, t)));
 const theme = () => document.documentElement.dataset.theme;
@@ -22,11 +29,13 @@ const search = h('form', { role: 'search', onSubmit: e => { e.preventDefault(); 
 const logo = h('span', { html: '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 26h22" stroke="#b5c6d4" stroke-width="2.4" stroke-linecap="round"/><rect x="8" y="16" width="4" height="7" rx="1" fill="#5aa5e6"/><rect x="14" y="11" width="4" height="12" rx="1" fill="#5aa5e6"/><rect x="20" y="5" width="4" height="18" rx="1" fill="#e59a34"/></svg>', style: { display: 'flex' } });
 const banner = h('div', { cls: 'banner', role: 'alert', hidden: true }), main = h('main', { id: 'main', tabindex: -1 });
 app.append(h('header', { cls: 'top' }, h('div', { cls: 'top-in' }, h('a', { cls: 'brand', href: '#/' }, logo, 'Power BI Learning Lab'), nav, h('div', { cls: 'tools' }, search, tb))), banner, main,
-  h('footer', null, h('div', null, h('a', { href: '#/progress' }, 'Progress and backup'), h('a', { href: '#/library' }, 'Downloads and code library'), h('a', { href: '#/glossary' }, 'Glossary'), h('a', { href: '#/interview' }, 'Interview practice'), h('a', { href: '#/about' }, 'About, sources and limits'), h('span', null, 'Progress stays in this browser. Not affiliated with Microsoft.'))));
+  h('footer', null, h('div', null, h('a', { href: '#/daily' }, '10-minute plan'), h('a', { href: '#/build' }, 'Build a dashboard'), h('a', { href: '#/studio' }, 'Report Studio'), h('a', { href: '#/service' }, 'Practice workspace'), h('a', { href: '#/progress' }, 'Progress and backup'), h('a', { href: '#/library' }, 'Downloads and code library'), h('a', { href: '#/glossary' }, 'Glossary'), h('a', { href: '#/interview' }, 'Interview practice'), h('a', { href: '#/about' }, 'About, sources and limits'), h('span', null, 'Progress stays in this browser. Not affiliated with Microsoft.'))));
 let wasOk = null;
 function storageBanner() { if (store.ok === wasOk) return; wasOk = store.ok; clear(banner); banner.hidden = store.ok; if (!store.ok) banner.append(h('div', null, h('span', null, h('strong', null, 'Progress cannot be saved in this browser. '), 'You can keep working. Export a backup before you close the tab.'), h('button', { type: 'button', cls: 'btn small', onClick: () => progress.exportNow() }, 'Export progress'))); }
 store.onChange(storageBanner); storageBanner();
 if (store.recovered) { banner.hidden = false; banner.append(h('div', null, 'Saved progress could not be read. A copy was kept in browser storage, and a new record was started.')); }
+
+if (store.notes) { banner.hidden = false; banner.append(h('div', null, store.notes.join(' '))); }
 
 let cleanup = null, first = true, turn = 0;
 async function route() {

@@ -53,7 +53,7 @@ const l1 = { id: 'm08-l1', title: 'Chart selection and accessible formatting', m
     ['**Visual > Data labels**: On.', 'values at the end of the bars: 2.30%, 2.15%, 2.14%, 2.02%.'],
     ['**General > Alt text**: describe the chart and the result.', 'the text is stored. Screen readers read it.'],
     ['Add a **Line chart** with Calendar[YearMonth] (Categorical) and Defect Rate.', 'a line over 24 months, higher at the end of 2025.'],
-    ['**View > Themes > Browse for themes** and select «plant-theme.json».', 'the colors of this course. They were checked for color blindness.']],
+    ['**Design > Import theme** (older versions: **View > Themes > Browse for themes**) and select «plant-theme.json».', 'the colors of this course. They were checked for color blindness.']],
     verify: 'cover the chart and read only the title. Do you still know the answer?', note: 'Recent versions apply a newer default style. Your first bars may have other colors and spacing than in older screenshots.', alt: 'The chart challenge above and the visual builder in Practice.' },
   mistake: { see: 'a rainbow of colors, one for each bar.', cause: 'color was used as decoration. The reader looks for a meaning that is not there.', fix: 'one color for all bars, and a second one for the bar that the title talks about.' },
   interpret: 'All four lines are between 2.0% and 2.3%. The sorted chart shows a "worst" line, but the gaps are small. Say this in the text. The difference between products (1.4% to 3.2%) is much larger, so product is the better view.',

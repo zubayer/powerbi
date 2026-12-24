@@ -1,11 +1,11 @@
 // Practice area: free tools and short challenges on the full datasets.
 import { h, clear, md, inline, dataTable, select, card } from '../ui.js';
-import { store } from '../state.js'; import { renderTask } from '../tasks.js'; import { formatValue as F, visual, visibleRows, makeContext } from '../engine/dax.js';
+import { store } from '../state.js'; import { renderTask } from '../tasks.js'; import { formatValue as F, visual, visibleRows, makeContext, SUPPORTED } from '../engine/dax.js';
 import { plantDef, invDef, asModel } from '../plant.js'; import { pqPart } from '../practice-data.js';
 import { daxLab, slicerRow, simTag, guard } from '../widgets/labs.js'; import { DEMOS } from '../widgets/demos.js'; import * as C from '../charts.js';
 import { MEASURES, INV_MEASURES } from '../../content/measures.js'; import { CLINIC, PQ_CASES, MODEL_CASES, CHARTS } from '../../content/practice.js';
 const TOOLS = [
-  ['dax', 'DAX playground', 'Write any measure on 8,763 production runs, or on orders and stock.', 'Free tool'],
+  ['dax', 'DAX playground', `Test measures on 8,763 production runs, or on orders and stock. ${SUPPORTED.length} common DAX functions work here.`, 'Free tool'],
   ['clinic', 'DAX error clinic', 'Repair twelve formulas. Some fail loudly, and some return a wrong number in silence.', `${CLINIC.length} cases`],
   ['power-query', 'Power Query lab', 'Clean real, messy files step by step. See the row count after each step.', `${PQ_CASES.length} cases`],
   ['model', 'Relationship lab', 'Connect tables, test the keys and watch the totals change.', `${MODEL_CASES.length} cases`],
@@ -29,7 +29,7 @@ async function daxTool(el, arg) {
   let by = dims[0], fmt = '', src = `My Measure = ${inv ? 'DIVIDE( [Late Lines], [Eligible Lines] )' : 'DIVIDE( [Defective Units], [Total Units] )'}`; const box = h('div');
   const draw = () => { clear(box); const m = ms.find(x => src.startsWith(x.name + ' =')); daxLab(box, { model: def, by: by ? [by] : [], slicers: dims.filter(d => d !== by && !/YearMonth/.test(d)).slice(0, 4), format: fmt || m?.fmt, title: inv ? 'Orders and stock model' : 'Plant model' }, { value: src, onInput: v => { src = v; } }); };
   fmt = '0.00%'; el.append(h('p', { cls: 'lede' }, 'Test an idea in seconds, on the same data and names that you use in Desktop.'), h('div', { cls: 'slicers' }, select('Model', [['', 'Plant: production and downtime'], ['inventory', 'Orders, shipments and stock']], inv ? 'inventory' : '', v => { location.hash = '#/practice/dax' + (v ? '/' + v : ''); }), select('Show by', [['', 'One total'], ...dims.map(d => [d, d])], by, v => { by = v; draw(); }), select('Number format', [['0.00%', 'Percent'], ['#,0', 'Whole number'], ['#,0.00', 'Two decimals'], ['', 'Format of the course measure']], fmt, v => { fmt = v; draw(); }), select('Load a course measure', [['', 'Choose'], ...ms.map(m => [m.name, m.name])], '', v => { const m = ms.find(x => x.name === v); if (m) { fmt = ''; src = `${m.name} = ${m.f.includes('\n') ? '\n' : ''}${m.f}`; draw(); } })), box,
-    h('details', null, h('summary', null, 'What this engine can and cannot do'), h('p', null, 'It supports the DAX functions listed in the ', h('a', { href: '#/library/functions' }, 'code library'), '. It evaluates filters, relationships, row context and context transition on the full tables. It does not support every DAX function, calculated tables, visual calculations or DirectQuery. Confirm important results in Power BI Desktop.'))); draw();
+    h('details', null, h('summary', null, 'What this engine can and cannot do'), h('p', null, `It supports ${SUPPORTED.length} DAX functions. `, h('a', { href: '#/library/functions' }, 'Search the supported functions'), '. It evaluates filters, relationships, row context and context transition on the full tables. It does not support every DAX function, calculated tables, visual calculations or DirectQuery. Confirm important results in Power BI Desktop.'))); draw();
 }
 async function slicerTool(el) {
   const stop = loading(el), def = await plantDef(); stop(); const M = asModel(def), st = {}, out = h('div', { 'aria-live': 'polite' }), cols = ['Calendar[Year]', 'Calendar[Month]', 'Line[LineName]', 'Shift[ShiftName]', 'Product[ProductName]'], sl = h('div'), T = M.tables.Production;
@@ -58,7 +58,8 @@ const VIEWS = {
 export async function view(el, [tool, id]) {
   if (tool && VIEWS[tool]) { const [t, f] = VIEWS[tool]; el.append(crumbs(t), h('h1', { tabindex: -1 }, t)); await f(el, id); return { title: t }; }
   el.append(h('h1', { tabindex: -1 }, 'Practice'), h('p', { cls: 'lede' }, 'Tools and short cases without a fixed order. Use them after a lesson, or as a warm-up before an interview.'),
-    h('ul', { cls: 'tiles' }, TOOLS.map(([k, t, d, n]) => { const total = { clinic: CLINIC, 'power-query': PQ_CASES, model: MODEL_CASES, charts: CHARTS }[k], s = total ? total.filter(c => solved(`${k}:${c.id}`)).length : 0; return h('li', { cls: 'tile' }, h('h2', { cls: 'h3' }, h('a', { href: '#/practice/' + k }, t)), h('p', null, d), h('span', { cls: 'muted small' }, total ? `${s} of ${n} solved` : n)); })),
+    h('h2', null, 'Build with your hands'), h('ul', { cls: 'tiles' }, [['studio', 'Report Studio', 'Put fields on a report page, format visuals, and use slicers, filters and a detail page.'], ['hands', 'Daily skills by hand', 'One short build for each of the 20 days: watch, follow, build alone, explain, revisit.'], ['service', 'Practice workspace', 'Save a report, pin visuals and arrange a morning dashboard. It is a simulation of the Power BI Service.']].map(([k, t, d]) => h('li', { cls: 'tile' }, h('h3', { cls: 'h3' }, h('a', { href: '#/' + k }, t)), h('p', null, d)))), h('h2', null, 'Tools and cases'),
+    h('ul', { cls: 'tiles' }, TOOLS.map(([k, t, d, n]) => { const total = { clinic: CLINIC, 'power-query': PQ_CASES, model: MODEL_CASES, charts: CHARTS }[k], s = total ? total.filter(c => solved(`${k}:${c.id}`)).length : 0; return h('li', { cls: 'tile' }, h('h3', { cls: 'h3' }, h('a', { href: '#/practice/' + k }, t)), h('p', null, d), h('span', { cls: 'muted small' }, total ? `${s} of ${n} solved` : n)); })),
     h('h2', null, 'Look something up'), h('ul', null, h('li', null, h('a', { href: '#/library' }, 'Code library and downloads'), ': all measures, M queries, datasets and the data dictionary'), h('li', null, h('a', { href: '#/glossary' }, 'Glossary'), ': every term in plain words')));
   return { title: 'Practice' };
 }
