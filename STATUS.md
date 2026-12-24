@@ -54,7 +54,7 @@ The browser tests open all pages and all lesson steps at 1440 px, 768 px and 390
 - Power BI Desktop and the Power BI service. The DAX, the M code, the theme file and all click paths come from Microsoft documentation and were not executed.
 - Windows and macOS. `start.bat` was only read, not run. `start.command` ran on Linux.
 - Firefox, Safari and Edge, and a real screen reader.
-- The online page itself. The build computer could not open its address.
+- The new version on the online page. On 2026-12-24 the page opened and still showed the first version.
 
 Power BI Desktop changes every month, so names of buttons can differ. The sources of the sessions and the DAX function pages were checked on 2026-12-24, the other sources on 2026-12-23.
 

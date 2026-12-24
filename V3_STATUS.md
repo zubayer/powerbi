@@ -40,11 +40,13 @@ Run on 2026-12-24 on Linux with Node.js 22, Python 3.13 and Chromium through Pla
 
 ## Results: public site
 
-Not checked. The network of the build computer blocks `zubayer.github.io`. After a release, run `node scripts/smoke.cjs https://zubayer.github.io/powerbi/`. Write the result here, and do not copy the candidate result.
+Checked on 2026-12-24, before any release, with `node scripts/smoke.cjs https://zubayer.github.io/powerbi/ --any-version`. The site opens. It serves the first version, `b34bab0`: two files were compared with that commit and are identical. It has no version label, no 10-minute plan, no walkthrough and no browser report, so 6 of the 8 checks fail as expected. No request goes to another address.
+
+After a release, run the command again without `--any-version` and write the result here. Do not copy the candidate result.
 
 ## Not checked
 
-- [ ] The public site, before and after a release.
+- [ ] The public site after a release.
 - [ ] Safari and Firefox. Only Chromium was installed, so no WebKit run was made.
 - [ ] A real phone, a real tablet and a real screen reader. The tests use emulated sizes of 390, 768 and 1440 px and emulated touch.
 - [ ] Power BI Desktop and the Power BI Service. Button names come from Microsoft Learn. Nobody ran the steps.
