@@ -1,6 +1,6 @@
 # Report Studio (version 3.0): status record
 
-Last update: 2026-12-24. The Studio, the hands-on practice, the practice workspace and the final challenge are built and tested in Chromium. **Nothing from this update is pushed, merged or published, and no Pages setting was changed.**
+Last update: 2026-12-24. The Studio, the hands-on practice, the practice workspace and the final challenge are built and tested in Chromium. The owner approved a draft pull request on 2026-12-24. **Nothing from this update is merged or published, and no Pages setting was changed.**
 
 **Next step:** the owner looks at the candidate and decides about the release sequence at the end of this page.
 
@@ -65,7 +65,7 @@ After a release, run the command again without `--any-version` and write the res
 Each step needs the owner's decision.
 
 1. Look at the candidate: `python3 start.py`, then `#/studio`, `#/hands`, `#/service` and `#/challenge`.
-2. Push this branch and open a draft pull request against `claude/project-thread-rl087i`.
+2. Done with the owner's approval: this branch is pushed, with a draft pull request against `claude/project-thread-rl087i`.
 3. In the current public version, export your progress under **Progress and backup**.
 4. Run the four commands above on the pull request head. Compare the head and base commits again.
 5. Merge this pull request alone. It contains pull requests 1 and 2, so close those two afterwards. A merge starts the publishing by GitHub Pages, without a change of settings.
