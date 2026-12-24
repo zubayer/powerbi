@@ -46,7 +46,7 @@ Screenshots go to `/tmp/powerbi-shots/` (change it with `OUT=dir`). **Open them 
 | `cards`, `text [css]`, `state`, `eval <js>` | print KPI cards, text, saved progress, or a result |
 | `width <px>`, `theme`, `reload`, `ss [name]` | phone width, dark theme, reload, full-page screenshot |
 
-Routes: `learn`, `build`, `build/1` to `build/13`, `build/all`, `lesson/m01-l1/3` (module, lesson, step 1 to 8), `checkpoint/m01-cp`, `practice/dax`, `projects/manufacturing/report`, `glossary`, `library`, `review`, `progress`. The full list is `PAGES` in `tests/e2e-more.cjs`.
+Routes: `daily`, `daily/1` to `daily/20`, `daily/2/3` (day, step 1 to 6), `report`, `report/print`, `learn`, `build`, `build/1` to `build/13`, `build/all`, `lesson/m01-l1/3` (module, lesson, step 1 to 8), `checkpoint/m01-cp`, `practice/dax`, `projects/manufacturing/report`, `glossary`, `library`, `review`, `progress`. The full list is `PAGES` in `tests/e2e-more.cjs`.
 
 ## Calculate without the browser
 
@@ -64,6 +64,7 @@ console.log(r.rows.map(x => [...x.keys, ...x.values]), r.total);"
 Run this after a change in `content/dashboard.js`, `content/measures.js` or `content/projects.js`. A test compares the packs byte for byte.
 
 ```bash
+node scripts/build_daily.mjs       # after a change of datasets/daily
 node scripts/build_resources.mjs
 ```
 
@@ -75,7 +76,7 @@ node tests/e2e.cjs "build a dashboard"
 node tests/e2e.cjs
 ```
 
-The second line runs only the browser tests whose name contains the text. The full browser run takes about 50 seconds.
+The second line runs only the browser tests whose name contains the text. The full browser run takes about 65 seconds.
 
 ## Run (human path)
 
