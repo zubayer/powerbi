@@ -1,6 +1,6 @@
 # Practice Arena (version 3.1): status record
 
-Last update: 2026-12-26. The owner chose "Daily Five and question bank" as the first part of the Practice Arena plan. It is built and tested in Chromium. **Nothing from this update is merged or published, and no Pages setting was changed.**
+Last update: 2026-12-26. The owner chose "Daily Five and question bank" as the first part of the Practice Arena plan. It is built and tested in Chromium. The owner approved a draft pull request on 2026-12-26. **Nothing from this update is merged or published, and no Pages setting was changed.**
 
 Base: `16f465b`, version 3.0 (pull request 3).
 
