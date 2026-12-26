@@ -362,6 +362,66 @@
    "group": "dirty",
    "sha256": "efc9a5ebbfad920e71134cb70b3aadd735c2678374259f5991c282ea9ddc4876",
    "about": "Spreadsheet-style table to unpivot; L3 has no February value"
+  },
+  "daily/production_january.csv": {
+   "rows": 15,
+   "columns": [
+    "RunID",
+    "Date",
+    "LineID",
+    "ShiftID",
+    "ProductID",
+    "PlannedMinutes",
+    "DowntimeMinutes",
+    "RunMinutes",
+    "ProducedUnits",
+    "DefectiveUnits",
+    "GoodUnits"
+   ],
+   "bytes": 881,
+   "group": "daily",
+   "sha256": "647b9277c10c5425893c3466ce03fab52cbccdbaae0019cc7539ca438874b834",
+   "about": "Production runs of 6 January 2025. Same rows as the table ProductionJan in the workbook"
+  },
+  "daily/production_february.csv": {
+   "rows": 14,
+   "columns": [
+    "RunID",
+    "Date",
+    "LineID",
+    "ShiftID",
+    "ProductID",
+    "PlannedMinutes",
+    "DowntimeMinutes",
+    "RunMinutes",
+    "ProducedUnits",
+    "DefectiveUnits",
+    "GoodUnits"
+   ],
+   "bytes": 827,
+   "group": "daily",
+   "sha256": "d08fe82f3bfbc2de0c101d066a288bd80826e427a9cb0e49ff0dbb009745b09f",
+   "about": "Production runs of 3 February 2025. Same rows as the table ProductionFeb in the workbook"
+  },
+  "daily/production_starter.xlsx": {
+   "rows": 29,
+   "columns": [
+    "RunID",
+    "Date",
+    "LineID",
+    "ShiftID",
+    "ProductID",
+    "PlannedMinutes",
+    "DowntimeMinutes",
+    "RunMinutes",
+    "ProducedUnits",
+    "DefectiveUnits",
+    "GoodUnits"
+   ],
+   "bytes": 20632,
+   "group": "daily",
+   "sha256": "e48818c8b3588e6c2e520ef25a901f3858d80485bfbc4f6570bd9f13a5300618",
+   "about": "Excel workbook with the tables ProductionJan and ProductionFeb"
   }
  }
 }
