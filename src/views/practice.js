@@ -3,7 +3,7 @@ import { h, clear, md, inline, dataTable, select, card } from '../ui.js';
 import { store } from '../state.js'; import { renderTask } from '../tasks.js'; import { formatValue as F, visual, visibleRows, makeContext, SUPPORTED } from '../engine/dax.js';
 import { plantDef, invDef, asModel } from '../plant.js'; import { pqPart } from '../practice-data.js';
 import { daxLab, slicerRow, simTag, guard } from '../widgets/labs.js'; import { DEMOS } from '../widgets/demos.js'; import * as C from '../charts.js';
-import { MEASURES, INV_MEASURES } from '../../content/measures.js'; import { CLINIC, PQ_CASES, MODEL_CASES, CHARTS } from '../../content/practice.js';
+import { MEASURES, INV_MEASURES } from '../../content/measures.js'; import { BANK } from '../../content/arena/index.js'; import { CLINIC, PQ_CASES, MODEL_CASES, CHARTS } from '../../content/practice.js';
 const TOOLS = [
   ['dax', 'DAX playground', `Test measures on 8,763 production runs, or on orders and stock. ${SUPPORTED.length} common DAX functions work here.`, 'Free tool'],
   ['clinic', 'DAX error clinic', 'Repair twelve formulas. Some fail loudly, and some return a wrong number in silence.', `${CLINIC.length} cases`],
@@ -58,6 +58,7 @@ const VIEWS = {
 export async function view(el, [tool, id]) {
   if (tool && VIEWS[tool]) { const [t, f] = VIEWS[tool]; el.append(crumbs(t), h('h1', { tabindex: -1 }, t)); await f(el, id); return { title: t }; }
   el.append(h('h1', { tabindex: -1 }, 'Practice'), h('p', { cls: 'lede' }, 'Tools and short cases without a fixed order. Use them after a lesson, or as a warm-up before an interview.'),
+    h('h2', null, 'Every day'), h('ul', { cls: 'tiles' }, [['arena', "Today's five", 'One chart, one number, one formula, one order and one mistake. One try each, then the explanation.'], ['arena/bank', 'Question bank', `${BANK.length} short exercises. Filter by topic, type, level, and new, missed or solved.`]].map(([k, t, d]) => h('li', { cls: 'tile' }, h('h3', { cls: 'h3' }, h('a', { href: '#/' + k }, t)), h('p', null, d)))),
     h('h2', null, 'Build with your hands'), h('ul', { cls: 'tiles' }, [['studio', 'Report Studio', 'Put fields on a report page, format visuals, and use slicers, filters and a detail page.'], ['hands', 'Daily skills by hand', 'One short build for each of the 20 days: watch, follow, build alone, explain, revisit.'], ['service', 'Practice workspace', 'Save a report, pin visuals and arrange a morning dashboard. It is a simulation of the Power BI Service.']].map(([k, t, d]) => h('li', { cls: 'tile' }, h('h3', { cls: 'h3' }, h('a', { href: '#/' + k }, t)), h('p', null, d)))), h('h2', null, 'Tools and cases'),
     h('ul', { cls: 'tiles' }, TOOLS.map(([k, t, d, n]) => { const total = { clinic: CLINIC, 'power-query': PQ_CASES, model: MODEL_CASES, charts: CHARTS }[k], s = total ? total.filter(c => solved(`${k}:${c.id}`)).length : 0; return h('li', { cls: 'tile' }, h('h3', { cls: 'h3' }, h('a', { href: '#/practice/' + k }, t)), h('p', null, d), h('span', { cls: 'muted small' }, total ? `${s} of ${n} solved` : n)); })),
     h('h2', null, 'Look something up'), h('ul', null, h('li', null, h('a', { href: '#/library' }, 'Code library and downloads'), ': all measures, M queries, datasets and the data dictionary'), h('li', null, h('a', { href: '#/glossary' }, 'Glossary'), ': every term in plain words')));

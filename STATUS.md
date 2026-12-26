@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-24. The app is complete, with a 20-day plan, a browser report and the Report Studio (version 3.0). The details are in `V2_STATUS.md` and `V3_STATUS.md`.
+Last update: 2026-12-26. The app is complete, with a 20-day plan, a browser report, the Report Studio and the Practice Arena (version 3.1). The details are in `V2_STATUS.md`, `V3_STATUS.md` and `V3_1_STATUS.md`.
 
 **Online:** https://zubayer.github.io/powerbi/ shows the default branch, which is an older version than this folder.
 **Local:** `python3 start.py` (Windows: `py start.py`), then http://localhost:8123.
@@ -18,6 +18,7 @@ Last update: 2026-12-24. The app is complete, with a 20-day plan, a browser repo
 | 20 sessions of about ten minutes, without Power BI Desktop | Done | `content/daily/`, `tests/daily.test.mjs`, `tests/e2e-daily.cjs` |
 | One-page browser report with checks, print and JSON file | Done | `src/views/report.js`, `tests/report.test.mjs` |
 | Report Studio, 20 hands-on actions, practice dashboard, final challenge | Done | `src/studio/`, `tests/studio.test.mjs`, `tests/e2e-studio.cjs`, `V3_STATUS.md` |
+| Five questions a day and a question bank | Done | `src/arena.js`, `content/arena/`, `tests/arena.test.mjs`, `tests/e2e-arena.cjs`, `V3_1_STATUS.md` |
 | Easier start: choice between plan and full course, step numbers, explained labels, glossary in the menu | Done | `src/views/home.js`, `src/views/lesson.js` |
 | Interactive practice with feedback, hints and fresh versions | Done | `src/`, tests "solve m01" to "solve m12" and "practice cases" |
 | Simulated industrial datasets | Done | `datasets/`, 19 of 19 data checks in `scripts/verify_data.py` |
@@ -33,13 +34,13 @@ Last update: 2026-12-24. The app is complete, with a 20-day plan, a browser repo
 
 ## Test results
 
-Run on 2026-12-24 on Linux with Node.js 22.24, Python 3.13 and Chromium through Playwright.
+Run on 2026-12-26 on Linux with Node.js 22.24, Python 3.13 and Chromium through Playwright.
 
 | Command | Result |
 | --- | --- |
 | `python3 scripts/verify_data.py` | 19 of 19 checks passed |
-| `node --test tests/*.mjs` | 164 passed, 0 failed, 0 skipped |
-| `node tests/e2e.cjs` | 83 passed, 0 failed |
+| `node --test tests/*.mjs` | 231 passed, 0 failed, 0 skipped |
+| `node tests/e2e.cjs` | 86 tests, all passed after a correction, see `V3_1_STATUS.md` |
 
 The browser tests open all pages and all lesson steps at 1440 px, 768 px and 390 px, in light and dark theme. They check sideways scrolling, headings, names of controls, contrast, console errors, links and downloads. They solve every guided exercise, every independent task and every checkpoint through the page.
 

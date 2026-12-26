@@ -3,6 +3,7 @@ import { MODULES, LESSONS, CHECKPOINTS, nextItem } from '../../content/index.js'
 import { store } from '../state.js';
 import { dashState } from './build.js';
 import { DUPLICATE_CASE } from '../../content/daily/days1.js';
+import { todayBox } from './arena.js';
 import { currentDay, daysDone, daysStarted, dayList, PARTS } from './daily.js';
 export const status = (kind, id) => { const r = store.peek(kind, id); return r.passed ? ['Passed', 'p'] : r.practiced ? ['Practiced', ''] : r.viewed ? ['Viewed', ''] : ['', '']; };
 const counts = () => ({ l: LESSONS.filter(l => store.peek('lessons', l.id).passed).length, c: CHECKPOINTS.filter(c => store.peek('checkpoints', c.id).passed).length });
@@ -35,6 +36,7 @@ export function home(el) {
       right = question(n?.id === 'm02-l2' ? 'dup' : 'shift');
     }
     box.append(h('div', { cls: 'case' }, h('div', null, left), right));
+    box.append(todayBox());
     if (m === 'daily') box.append(h('section', { cls: 'syll' }, h('h2', null, 'Your 20 days'), dayList()));
     const syl = h('section', { cls: 'syll' }); if (m === 'daily') syl.append(h('h2', null, 'Full course'), h('p', { cls: 'muted' }, 'Longer lessons with steps for Power BI Desktop. Your place in the course is kept separately.')); pathList(syl); box.append(syl);
     const d = dashState(); box.append(h('section', { cls: 'choose' }, h('h2', null, 'More to use at any time'), h('ul', { cls: 'tiles' }, [

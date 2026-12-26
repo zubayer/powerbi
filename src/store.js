@@ -1,4 +1,4 @@
-import { cleanReport } from './report-model.js'; import { emptyStudio, cleanStudio } from './studio/state.js';
+import { cleanReport } from './report-model.js'; import { emptyStudio, cleanStudio } from './studio/state.js'; import { ARENA_VERSION, emptyArena, cleanArena } from './arena.js';
 // Progress store. Everything lives in this browser (localStorage). No network calls.
 export const KEY = 'powerbi-learning-lab.progress.v1';
 export const APP = 'powerbi-learning-lab';
@@ -6,7 +6,7 @@ const DAY = 864e5, GAPS = [1, 2, 4];            // reviews fall 1, 3 and 7 days 
 export const PLAN_VERSION = 1;
 export const emptyPlan = () => ({ v: PLAN_VERSION, mode: null, day: null, report: null });
 const blankRec = () => ({ step: 0, tries: [], drafts: {}, variant: 0, assisted: false });
-export const emptyState = () => ({ app: APP, version: 1, lessons: {}, checkpoints: {}, projects: {}, bookmarks: [], reviews: {}, interview: {}, assessments: [], drills: {}, settings: { theme: 'auto' }, last: null, days: {}, plan: emptyPlan(), studio: emptyStudio() });
+export const emptyState = () => ({ app: APP, version: 1, lessons: {}, checkpoints: {}, projects: {}, bookmarks: [], reviews: {}, interview: {}, assessments: [], drills: {}, settings: { theme: 'auto' }, last: null, days: {}, plan: emptyPlan(), studio: emptyStudio(), arena: emptyArena() });
 
 export class Store {
   constructor(storage, now = () => Date.now()) { this.storage = storage; this.now = now; this.ok = true; this.listeners = new Set(); this.state = emptyState(); this.load(); }
@@ -70,5 +70,6 @@ export function validateImport(x) {
     else { const p = s.plan; if (['daily', 'full'].includes(x.plan.mode)) p.mode = x.plan.mode; if (/^d(0[1-9]|1\d|20)$/.test(x.plan.day)) p.day = x.plan.day; if (x.plan.report != null) { const r = cleanReport(x.plan.report); if (r) p.report = r; else notes.push('The saved report draft could not be read, so it starts again.'); } }
   }
   if (x.studio !== undefined) { if (!isObj(x.studio) || x.studio.v !== 1) notes.push('The Studio practice in this file has a format that this version cannot read, so it starts again. Your report and lessons are not affected.'); s.studio = cleanStudio(x.studio); }
+  if (x.arena !== undefined) { if (!isObj(x.arena) || x.arena.v !== ARENA_VERSION) notes.push('The daily questions in this file have a format that this version cannot read, so they start again. Lessons are not affected.'); s.arena = cleanArena(x.arena); }
   return { ok: true, errors: [], notes, state: s };
 }

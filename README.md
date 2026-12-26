@@ -45,6 +45,7 @@ You need **Python 3.8 or newer** and a current browser (Chrome, Edge, Firefox or
 
 - **10-minute plan:** each session has six steps: predict, watch, practice, on your own, explain, save. Every day has one DAX example with the arithmetic, a step-by-step screen simulation and a small report change. The time is a plan, not a measured value. A session never marks a lesson of the full course as passed.
 - **Browser report:** one manufacturing page that grows with the sessions. You choose values, charts and slicers, check the totals, print one A4 page, and save or reopen the report as a JSON file. It is a browser simulation with synthetic data, not a Power BI file.
+- **Practice Arena:** five new questions a day at `#/arena` (read a chart, calculate a number, finish a formula, order steps, find a mistake) with one try and an explanation, and a question bank with 85 exercises at `#/arena/bank`. A missed day does not set the count of practice days back.
 - **Report Studio:** build visuals by hand on a report page: insert, place fields, format, filter, move and resize, with undo. It uses the same report as the simple builder. Start with `#/studio`.
 - **Hands-on practice:** one action for each of the 20 days, in five stages: watch, follow, build alone, explain, revisit.
 - **Practice workspace:** a simulation of pinning visuals to a dashboard. Nothing is uploaded, and sharing is switched off.
@@ -84,6 +85,7 @@ All control totals are in `solutions/reference_values.json`. If a value differs,
 index.html        the app
 src/              app code: views, labs, and the DAX, Power Query and CSV engines
 content/daily/    the 20 sessions of the 10-minute plan
+content/arena/    the 60 questions of the Practice Arena
 content/studio/   the hands-on actions and the Power BI click paths
 content/          lessons, practice cases, projects, glossary and measures
 styles/ assets/   design and the local font files
@@ -95,6 +97,7 @@ tests/            automated tests
 STATUS.md         requirements, evidence and open points
 V2_STATUS.md      record of the 10-minute plan update
 V3_STATUS.md      record of the Report Studio update, open checks and release sequence
+V3_1_STATUS.md    record of the Practice Arena update
 ```
 
 ## Change or extend it
