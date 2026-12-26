@@ -3,7 +3,7 @@ import { MODULES, LESSONS, CHECKPOINTS, nextItem } from '../../content/index.js'
 import { store } from '../state.js';
 import { dashState } from './build.js';
 import { DUPLICATE_CASE } from '../../content/daily/days1.js';
-import { todayBox } from './arena.js';
+import { todayBox } from './arena.js'; import { screensDone } from './screens.js';
 import { currentDay, daysDone, daysStarted, dayList, PARTS } from './daily.js';
 export const status = (kind, id) => { const r = store.peek(kind, id); return r.passed ? ['Passed', 'p'] : r.practiced ? ['Practiced', ''] : r.viewed ? ['Viewed', ''] : ['', '']; };
 const counts = () => ({ l: LESSONS.filter(l => store.peek('lessons', l.id).passed).length, c: CHECKPOINTS.filter(c => store.peek('checkpoints', c.id).passed).length });
@@ -41,6 +41,7 @@ export function home(el) {
     const syl = h('section', { cls: 'syll' }); if (m === 'daily') syl.append(h('h2', null, 'Full course'), h('p', { cls: 'muted' }, 'Longer lessons with steps for Power BI Desktop. Your place in the course is kept separately.')); pathList(syl); box.append(syl);
     const d = dashState(); box.append(h('section', { cls: 'choose' }, h('h2', null, 'More to use at any time'), h('ul', { cls: 'tiles' }, [
       ['Your one-page report', 'It grows with the daily sessions. Print it or save it as a file.', 'Open the report', '#/report'],
+      ['Picture guide', screensDone() ? `${screensDone()} of 9 chapters done. Learn the real screens, one picture and one click at a time.` : 'See the screens of the online Power BI Service before you open them. One picture and one click at a time.', 'Open the picture guide', '#/screens'],
       ['Report Studio', 'Build visuals by hand on a report page. Your first chart takes a few minutes.', 'Open the Studio', '#/studio', ['Practice dashboard', '#/service']],
       ['Build a dashboard', d.finished ? 'You finished all steps. Open them again at any time.' : d.started ? `Stage ${d.next + 1} is next. ${d.steps} of ${d.total} steps done.` : 'One click at a time in Power BI Desktop, from an empty file to a finished page. About 3 hours.', d.started && !d.finished ? 'Continue building' : 'Open the walkthrough', d.finished ? '#/build' : d.started ? d.href : '#/build'],
       ['Look something up', 'Plain explanations of every term, and all files and formulas to download.', 'Open the glossary', '#/glossary', ['Downloads', '#/library']]].map(([t, x, a, u, more]) => h('li', { cls: 'tile' }, h('h3', null, t), h('p', null, x), h('a', { cls: 'btn', href: u }, a), more ? h('a', { href: more[1] }, more[0]) : null)))));

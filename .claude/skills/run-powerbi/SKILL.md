@@ -46,7 +46,7 @@ Screenshots go to `/tmp/powerbi-shots/` (change it with `OUT=dir`). **Open them 
 | `cards`, `text [css]`, `state`, `eval <js>` | print KPI cards, text, saved progress, or a result |
 | `width <px>`, `theme`, `reload`, `ss [name]` | phone width, dark theme, reload, full-page screenshot |
 
-Routes: `daily`, `daily/1` to `daily/20`, `daily/2/3` (day, step 1 to 6), `report`, `report/print`, `studio` (first build), `studio/again`, `studio/report`, `hands`, `hands/8/2` (day, stage 1 to 5), `service`, `service/report`, `service/dash/1`, `challenge` with `/report`, `/dashboard`, `/answer`, `/check`, `/print`, `arena` (today's five), `arena/bank`, `arena/bank/num-rate` (question id), `learn`, `build`, `build/1` to `build/13`, `build/all`, `lesson/m01-l1/3` (module, lesson, step 1 to 8), `checkpoint/m01-cp`, `practice/dax`, `projects/manufacturing/report`, `glossary`, `library`, `review`, `progress`. The full list is `PAGES` in `tests/e2e-more.cjs`.
+Routes: `daily`, `daily/1` to `daily/20`, `daily/2/3` (day, step 1 to 6), `report`, `report/print`, `studio` (first build), `studio/again`, `studio/report`, `hands`, `hands/8/2` (day, stage 1 to 5), `service`, `service/report`, `service/dash/1`, `challenge` with `/report`, `/dashboard`, `/answer`, `/check`, `/print`, `arena` (today's five), `arena/bank`, `arena/bank/num-rate` (question id), `screens`, `screens/4` (picture guide, chapter 1 to 9), `screens/4/try`, `screens/all`, `learn`, `build`, `build/1` to `build/13`, `build/all`, `lesson/m01-l1/3` (module, lesson, step 1 to 8), `checkpoint/m01-cp`, `practice/dax`, `projects/manufacturing/report`, `glossary`, `library`, `review`, `progress`. The full list is `PAGES` in `tests/e2e-more.cjs`.
 
 ## Calculate without the browser
 
