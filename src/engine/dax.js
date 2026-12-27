@@ -6,8 +6,9 @@
 //          measures: {Name: 'expr'}, dateTable: 'Calendar[Date]' }
 // Blank is null. Dates are ISO strings (YYYY-MM-DD).
 
-export class DaxError extends Error { constructor(msg, hint) { super(msg); this.hint = hint; } }
-const fail = (m, h) => { throw new DaxError(m, h); };
+/** kind: 'syntax' (the text cannot be read), 'unsupported' (this engine lacks it) or 'model' (a name, type or context problem). */
+export class DaxError extends Error { constructor(msg, hint, kind = 'model') { super(msg); this.hint = hint; this.kind = kind; } }
+const fail = (m, h) => { throw new DaxError(m, h); }, failUns = (m, h) => { throw new DaxError(m, h, 'unsupported'); };
 
 /* ---------- tokenizer ---------- */
 const OPS = ['&&', '||', '<>', '<=', '>=', '==', '=', '<', '>', '+', '-', '*', '/', '^', '&', '(', ')', ',', '{', '}'];
@@ -36,7 +37,8 @@ export function tokenize(src) {
 
 /* ---------- parser ---------- */
 const PREC = { '||': 1, '&&': 2, '=': 3, '==': 3, '<>': 3, '<': 3, '>': 3, '<=': 3, '>=': 3, 'in': 3, '&': 4, '+': 5, '-': 5, '*': 6, '/': 6, '^': 8 };
-export function parse(src) {
+export function parse(src) { try { return parseText(src); } catch (e) { if (e instanceof DaxError) e.kind = 'syntax'; throw e; } }
+function parseText(src) {
   const t = tokenize(src); let p = 0;
   const peek = () => t[p], is = v => t[p] && t[p].k === 'op' && t[p].v === v;
   const isId = v => t[p] && t[p].k === 'id' && t[p].v.toUpperCase() === v;
@@ -251,7 +253,7 @@ class Ev {
       }
       case 'set': return { cols: [{ n: 'Value' }], rows: e.a.map(x => [this.scalar(x, cx, rc, vars)]) };
       case 'bin': return this.bin(e, cx, rc, vars);
-      case 'call': { const f = Object.hasOwn(FN, e.f) && FN[e.f]; if (!f) fail(`The function ${e.f} is not available in this practice engine.`, KNOWN.has(e.f) ? 'It is a real DAX function. Try it in Power BI Desktop.' : 'Check the spelling. If it is valid DAX, test it in Power BI Desktop.'); if (e.a.length > (MAXARGS[e.f] ?? 99)) fail(`Too many arguments were passed to the ${e.f} function. It accepts at most ${MAXARGS[e.f]}.`, /^(SUM|AVERAGE|MIN|MAX|COUNT|DISTINCTCOUNT|COUNTROWS)$/.test(e.f) ? 'To add a filter, wrap the expression in CALCULATE.' : 'Check the commas and parentheses.'); return f.call(this, e.a, cx, rc, vars); }
+      case 'call': { const f = Object.hasOwn(FN, e.f) && FN[e.f]; if (!f) throw new DaxError(`The function ${e.f} is not available in this practice engine.`, KNOWN.has(e.f) ? 'It is a real DAX function. Try it in Power BI Desktop.' : 'Check the spelling. If it is valid DAX, test it in Power BI Desktop.', 'unsupported'); if (e.a.length > (MAXARGS[e.f] ?? 99)) fail(`Too many arguments were passed to the ${e.f} function. It accepts at most ${MAXARGS[e.f]}.`, /^(SUM|AVERAGE|MIN|MAX|COUNT|DISTINCTCOUNT|COUNTROWS)$/.test(e.f) ? 'To add a filter, wrap the expression in CALCULATE.' : 'Check the commas and parentheses.'); return f.call(this, e.a, cx, rc, vars); }
     }
   }
   bin(e, cx, rc, vars) {
@@ -392,10 +394,10 @@ const FN = {
   RANKX(a, cx, rc, v) { const vals = this.iterate(a, cx, rc, v, 'RANKX').map(x => num(x) ?? 0), me = num(this.scalar(a[2] || a[1], cx, rc, v)) ?? 0, asc = lit(a[3], 'DESC') === 'ASC' || lit(a[3]) === 1, dense = lit(a[4], 'SKIP') === 'DENSE'; const better = vals.filter(x => asc ? x < me - 1e-12 : x > me + 1e-12); return 1 + (dense ? new Set(better).size : better.length); },
   TOPN(a, cx, rc, v) { const n = num(this.scalar(a[0], cx, rc, v)), tb = this.table(a[1], cx, rc, v), asc = lit(a[3], 'DESC') === 'ASC'; const k = []; for (let i = 0, m = nrows(tb); i < m; i++) k.push([i, a[2] ? num(this.scalar(a[2], cx, rc.concat(frame(tb, i)), v)) ?? 0 : 0]); k.sort((x, y) => asc ? x[1] - y[1] : y[1] - x[1]); const cut = k[Math.min(n, k.length) - 1]?.[1]; const pick = n <= 0 ? [] : k.filter(x => asc ? x[1] <= cut : x[1] >= cut).map(x => x[0]); return tb.src ? tableOf(this.M, tb.src, pick.map(i => tb.idx[i])) : { cols: tb.cols, rows: pick.map(i => tb.rows[i]) }; },
   ADDCOLUMNS(a, cx, rc, v) { const tb = this.table(a[0], cx, rc, v), ex = []; for (let i = 1; i + 1 < a.length; i += 2) ex.push([lit(a[i]), a[i + 1]]); return { cols: tb.cols.concat(ex.map(([n]) => ({ n }))), rows: Array.from({ length: nrows(tb) }, (_, i) => tb.rows[i].concat(ex.map(([, e]) => this.scalar(e, cx, rc.concat(frame(tb, i)), v)))) }; },
-  SUMMARIZE(a, cx, rc, v) { const tb = this.table(a[0], cx, rc, v); if (!tb.src) fail('SUMMARIZE here needs a model table as its first argument.'); const cs = a.slice(1).map(x => { if (x.t !== 'colref') fail('This practice engine supports SUMMARIZE for grouping columns only.', 'Add calculations with ADDCOLUMNS.'); return this.colArg(x, 'SUMMARIZE'); }), seen = new Set(), rows = []; for (const i of tb.idx) { const vals = cs.map((c, j) => c.t === tb.src ? this.M.tables[c.t].rows[i][c.c] : FN.RELATED.call(this, [a[j + 1]], cx, [{ t: tb.src, i }])); const k = vals.map(keyOf).join('\u0001'); if (!seen.has(k)) { seen.add(k); rows.push(vals); } } return { cols: cs.map(c => ({ n: c.c, t: c.t, c: c.c })), rows }; },
+  SUMMARIZE(a, cx, rc, v) { const tb = this.table(a[0], cx, rc, v); if (!tb.src) fail('SUMMARIZE here needs a model table as its first argument.'); const cs = a.slice(1).map(x => { if (x.t !== 'colref') failUns('This practice engine supports SUMMARIZE for grouping columns only.', 'Add calculations with ADDCOLUMNS.'); return this.colArg(x, 'SUMMARIZE'); }), seen = new Set(), rows = []; for (const i of tb.idx) { const vals = cs.map((c, j) => c.t === tb.src ? this.M.tables[c.t].rows[i][c.c] : FN.RELATED.call(this, [a[j + 1]], cx, [{ t: tb.src, i }])); const k = vals.map(keyOf).join('\u0001'); if (!seen.has(k)) { seen.add(k); rows.push(vals); } } return { cols: cs.map(c => ({ n: c.c, t: c.t, c: c.c })), rows }; },
   DATE: S(a => new Date(Date.UTC(num(a[0]), num(a[1]) - 1, num(a[2]))).toISOString().slice(0, 10)), YEAR: S(a => a[0] == null ? null : +a[0].slice(0, 4)), MONTH: S(a => a[0] == null ? null : +a[0].slice(5, 7)), DAY: S(a => a[0] == null ? null : +a[0].slice(8, 10)),
   EOMONTH: S(a => { const d = addMonths(a[0].slice(0, 8) + '01', num(a[1])); return d.slice(0, 8) + String(eomDay(+d.slice(0, 4), +d.slice(5, 7) - 1)).padStart(2, '0'); }), EDATE: S(a => addMonths(a[0], num(a[1]))),
-  DATEDIFF(a, cx, rc, v) { const x = this.scalar(a[0], cx, rc, v), y = this.scalar(a[1], cx, rc, v), u = lit(a[2]); if (x == null || y == null) return null; const mi = s => +s.slice(0, 4) * 12 + +s.slice(5, 7); return u === 'DAY' ? toDay(y) - toDay(x) : u === 'MONTH' ? mi(y) - mi(x) : u === 'YEAR' ? +y.slice(0, 4) - +x.slice(0, 4) : fail('This practice engine supports DAY, MONTH and YEAR in DATEDIFF.'); },
+  DATEDIFF(a, cx, rc, v) { const x = this.scalar(a[0], cx, rc, v), y = this.scalar(a[1], cx, rc, v), u = lit(a[2]); if (x == null || y == null) return null; const mi = s => +s.slice(0, 4) * 12 + +s.slice(5, 7); return u === 'DAY' ? toDay(y) - toDay(x) : u === 'MONTH' ? mi(y) - mi(x) : u === 'YEAR' ? +y.slice(0, 4) - +x.slice(0, 4) : failUns('This practice engine supports DAY, MONTH and YEAR in DATEDIFF.'); },
   DATEADD(a, cx, rc, v) { const d = this.dates(a[0], cx, rc, v, 'DATEADD'), n = num(this.scalar(a[1], cx, rc, v)), u = lit(a[2]); return this.dateTable(period(d, x => shift(x, n, u))); },
   SAMEPERIODLASTYEAR(a, cx, rc, v) { return this.dateTable(period(this.dates(a[0], cx, rc, v, 'SAMEPERIODLASTYEAR'), x => shift(x, -1, 'YEAR'))); },
   PREVIOUSMONTH(a, cx, rc, v) { const d = this.dates(a[0], cx, rc, v, 'PREVIOUSMONTH'); if (!d.length) return this.dateTable([]); const m = addMonths(d[0].slice(0, 8) + '01', -1); return this.dateTable(span(m, m.slice(0, 8) + eomDay(+m.slice(0, 4), +m.slice(5, 7) - 1))); },
@@ -410,7 +412,7 @@ const FN = {
 };
 const MAXARGS = Object.fromEntries('BLANK0 TRUE0 FALSE0 ABS1 AVERAGE1 COUNT1 COUNTA1 COUNTBLANK1 COUNTROWS1 DATESMTD1 DAY1 DISTINCT1 DISTINCTCOUNT1 FIRSTDATE1 HASONEVALUE1 INT1 ISBLANK1 ISFILTERED1 ISINSCOPE1 LASTDATE1 MONTH1 NOT1 PREVIOUSMONTH1 RELATED1 RELATEDTABLE1 SAMEPERIODLASTYEAR1 SQRT1 SUM1 VALUES1 YEAR1 AND2 OR2 AVERAGEX2 COUNTX2 DATESYTD2 EDATE2 EOMONTH2 FILTER2 MAX2 MIN2 MOD2 ROUND2 SELECTEDVALUE2 SUMX2 DATE3 DATEADD3 DATEDIFF3 DATESBETWEEN3 DIVIDE3 FORMAT3 IF3 MAXX3 MINX3 DATESINPERIOD4 TOTALYTD4 RANKX5'.split(' ').map(x => [x.slice(0, -1), +x.slice(-1)]));
 export const SUPPORTED = Object.keys(FN).sort();
-const KNOWN = new Set('LOOKUPVALUE GENERATESERIES CALENDAR CALENDARAUTO SUMMARIZECOLUMNS TREATAS CROSSFILTER WINDOW OFFSET INDEX RANK EARLIER UNION INTERSECT EXCEPT GENERATE ROW DATATABLE PARALLELPERIOD NEXTMONTH TOTALMTD TOTALQTD MEDIAN MEDIANX PERCENTILE.INC STDEV.P STDEV.S SEARCH FIND LEFT RIGHT MID LEN UPPER LOWER SUBSTITUTE TODAY NOW WEEKDAY WEEKNUM PRODUCT CEILING FLOOR LASTNONBLANK FIRSTNONBLANK CONTAINS GROUPBY SELECTCOLUMNS PARALLELPERIOD VAR.P LN EXP POWER'.split(' '));
+export const KNOWN = new Set('LOOKUPVALUE GENERATESERIES CALENDAR CALENDARAUTO SUMMARIZECOLUMNS TREATAS CROSSFILTER WINDOW OFFSET INDEX RANK EARLIER UNION INTERSECT EXCEPT GENERATE ROW DATATABLE PARALLELPERIOD NEXTMONTH TOTALMTD TOTALQTD MEDIAN MEDIANX PERCENTILE.INC STDEV.P STDEV.S SEARCH FIND LEFT RIGHT MID LEN UPPER LOWER SUBSTITUTE TODAY NOW WEEKDAY WEEKNUM PRODUCT CEILING FLOOR LASTNONBLANK FIRSTNONBLANK CONTAINS GROUPBY SELECTCOLUMNS PARALLELPERIOD VAR.P LN EXP POWER'.split(' '));
 
 /* ---------- public API ---------- */
 export function evaluate(model, expr, cx) { const ast = typeof expr === 'string' ? parse(splitDefinition(expr).expr) : expr; return new Ev(model).scalar(ast, cx || new Cx(), [], NOVARS); }

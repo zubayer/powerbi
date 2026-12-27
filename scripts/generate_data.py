@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Deterministic generator for every CSV in datasets/.
+"""Deterministic generator for every CSV in datasets/ and for the Excel starter workbook.
 
 Standard library only. Same seed -> byte-identical files.
 All people, plants, products and customers are fictional.
 
 Usage:  python scripts/generate_data.py [--out DIR]
 """
-import argparse, calendar, csv, hashlib, io, json, random
+import argparse, calendar, csv, hashlib, io, json, random, zipfile
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -59,9 +59,11 @@ class Writer:
         self.raw(rel, buf.getvalue(), about, group, len(rows), header)
 
     def raw(self, rel, text, about, group, nrows, header):
+        self.blob(rel, text.encode("utf-8"), about, group, nrows, header)
+
+    def blob(self, rel, data, about, group, nrows, header):
         p = self.out / rel
         p.parent.mkdir(parents=True, exist_ok=True)
-        data = text.encode("utf-8")
         p.write_bytes(data)
         self.manifest[rel] = {"rows": nrows, "columns": header, "bytes": len(data), "group": group,
                               "sha256": hashlib.sha256(data).hexdigest(), "about": about}
@@ -345,12 +347,93 @@ columns, adds Operator and repeats January run J3. Combined: 8 rows read, 1 dupl
     p.write_bytes(issues.encode())
 
 
+def col_letter(i):
+    return "ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i]
+
+
+def workbook(sheets):
+    """A small .xlsx written with the standard library only. sheets: (name, title lines, table name or None, header, rows).
+    Entries are stored without compression and with a fixed date, so the bytes are the same on every computer."""
+    esc = lambda s: str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;")
+    head = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'
+    main_ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"'
+    rel_ns = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+    pkg = 'xmlns="http://schemas.openxmlformats.org/package/2006/relationships"'
+    files, types, wb_sheets, wb_rels, nt = [], [], [], [], 0
+
+    def cell(r, c, v):
+        ref = f"{col_letter(c)}{r}"
+        if isinstance(v, date):
+            return f'<c r="{ref}" s="1"><v>{(v - date(1899, 12, 30)).days}</v></c>'
+        if isinstance(v, (int, float)):
+            return f'<c r="{ref}"><v>{v}</v></c>'
+        return f'<c r="{ref}" t="inlineStr"><is><t>{esc(v)}</t></is></c>'
+
+    for i, (name, titles, table, header, rows) in enumerate(sheets, 1):
+        r, xml = 0, []
+        for t in titles:
+            r += 1
+            if t:
+                xml.append(f'<row r="{r}">{cell(r, 0, t)}</row>')
+        parts = ""
+        if table:
+            r += 1
+            first = r
+            xml.append(f'<row r="{r}">' + "".join(cell(r, c, h) for c, h in enumerate(header)) + "</row>")
+            for row in rows:
+                r += 1
+                xml.append(f'<row r="{r}">' + "".join(cell(r, c, v) for c, v in enumerate(row)) + "</row>")
+            nt += 1
+            ref = f"A{first}:{col_letter(len(header) - 1)}{r}"
+            cols = "".join(f'<tableColumn id="{k}" name="{esc(h)}"/>' for k, h in enumerate(header, 1))
+            files.append((f"xl/tables/table{nt}.xml", f'<table {main_ns} id="{nt}" name="{table}" displayName="{table}" ref="{ref}"><autoFilter ref="{ref}"/><tableColumns count="{len(header)}">{cols}</tableColumns><tableStyleInfo name="TableStyleMedium2" showRowStripes="1"/></table>'))
+            files.append((f"xl/worksheets/_rels/sheet{i}.xml.rels", f'<Relationships {pkg}><Relationship Id="rId1" Type="{rel_ns}/table" Target="../tables/table{nt}.xml"/></Relationships>'))
+            types.append(f'<Override PartName="/xl/tables/table{nt}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.table+xml"/>')
+            parts = '<tableParts count="1"><tablePart r:id="rId1"/></tableParts>'
+        files.append((f"xl/worksheets/sheet{i}.xml", f'<worksheet {main_ns} xmlns:r="{rel_ns}"><sheetData>{"".join(xml)}</sheetData>{parts}</worksheet>'))
+        types.append(f'<Override PartName="/xl/worksheets/sheet{i}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>')
+        wb_sheets.append(f'<sheet name="{esc(name)}" sheetId="{i}" r:id="rId{i}"/>')
+        wb_rels.append(f'<Relationship Id="rId{i}" Type="{rel_ns}/worksheet" Target="worksheets/sheet{i}.xml"/>')
+    n = len(sheets) + 1
+    wb_rels.append(f'<Relationship Id="rId{n}" Type="{rel_ns}/styles" Target="styles.xml"/>')
+    ct = "application/vnd.openxmlformats-officedocument.spreadsheetml"
+    files += [
+        ("xl/workbook.xml", f'<workbook {main_ns} xmlns:r="{rel_ns}"><sheets>{"".join(wb_sheets)}</sheets></workbook>'),
+        ("xl/_rels/workbook.xml.rels", f'<Relationships {pkg}>{"".join(wb_rels)}</Relationships>'),
+        ("xl/styles.xml", f'<styleSheet {main_ns}><numFmts count="1"><numFmt numFmtId="164" formatCode="yyyy\\-mm\\-dd"/></numFmts><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs></styleSheet>'),
+        ("_rels/.rels", f'<Relationships {pkg}><Relationship Id="rId1" Type="{rel_ns}/officeDocument" Target="xl/workbook.xml"/></Relationships>'),
+    ]
+    files.insert(0, ("[Content_Types].xml", f'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="{ct}.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="{ct}.styles+xml"/>{"".join(types)}</Types>'))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_STORED) as z:
+        for name, text in files:
+            info = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
+            info.create_system = 0
+            z.writestr(info, head + text)
+    return buf.getvalue()
+
+
+def daily(w):
+    """Starter workbook of the 10-minute plan: two production days of the plant model, as Excel tables and as CSV."""
+    header, *rows = list(csv.reader((w.out / "core/production.csv").read_text(encoding="utf-8-sig").splitlines()))
+    pick = lambda d: [r for r in rows if r[1] == d]
+    conv = lambda r: [date.fromisoformat(v) if c == "Date" else int(v) if c.endswith(("Minutes", "Units")) else v for c, v in zip(header, r)]
+    jan, feb = pick("2025-01-06"), pick("2025-02-03")
+    w.csv("daily/production_january.csv", header, jan, "Production runs of 6 January 2025. Same rows as the table ProductionJan in the workbook", "daily")
+    w.csv("daily/production_february.csv", header, feb, "Production runs of 3 February 2025. Same rows as the table ProductionFeb in the workbook", "daily")
+    data = workbook([
+        ("Read me", ["Production starter workbook", "Synthetic data for the Power BI Learning Lab. One row is one production run."], None, [], []),
+        ("January", ["Production runs, 6 January 2025", ""], "ProductionJan", header, [conv(r) for r in jan]),
+        ("February", ["Production runs, 3 February 2025", ""], "ProductionFeb", header, [conv(r) for r in feb])])
+    w.blob("daily/production_starter.xlsx", data, "Excel workbook with the tables ProductionJan and ProductionFeb", "daily", len(jan) + len(feb), header)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(Path(__file__).resolve().parent.parent / "datasets"))
     a = ap.parse_args()
     w = Writer(a.out)
-    dims(w); runs = production(w); inventory(w); lessons(w); dirty(w)
+    dims(w); runs = production(w); inventory(w); lessons(w); dirty(w); daily(w)
     man = {"generator": "scripts/generate_data.py", "seed": SEED, "asOfDate": AS_OF.isoformat(),
            "calendar": [START.isoformat(), END.isoformat()], "fictional": True, "files": w.manifest}
     (w.out / "manifest.json").write_bytes((json.dumps(man, indent=1) + "\n").encode())
