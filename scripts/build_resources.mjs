@@ -1,7 +1,8 @@
 // Writes everything that is derived from content/: DAX scripts, import code, theme, templates, answer keys and project packs.
 // Run: node scripts/build_resources.mjs [--out DIR]   (DIR gets the same folder layout as the repository)
 import fs from 'node:fs'; import path from 'node:path'; import zlib from 'node:zlib'; import { fileURLToPath } from 'node:url';
-import { MEASURES, INV_MEASURES, quoted } from '../content/measures.js';
+import { MEASURES, INV_MEASURES, quoted, daxText } from '../content/measures.js';
+import { STAGES, FILES, DASH_MEASURES, PACK } from '../content/dashboard.js';
 import { PROJECTS, MEMO, DESIGN_RULES } from '../content/projects.js';
 import { MODULES } from '../content/index.js';
 import { importM, PARAM_M, PLANT_QUERIES, INV_QUERIES, DICT } from '../content/dictionary.js';
@@ -41,6 +42,11 @@ for (const p of PROJECTS) { const D = docs(p); for (const [f, s] of Object.entri
   const qs = (p.model === 'plant' ? PLANT_QUERIES : INV_QUERIES).filter(([, f]) => p.files.includes(f)), ms = p.measures.map(n => ALL[n]);
   const E = { ...D, 'decision-memo-template.md': MEMO, 'plant-theme.json': fs.readFileSync(path.join(OUT, 'datasets/powerbi/plant-theme.json')), 'import_queries.m.txt': imports(qs, p.title + ' project'), 'measures.dax': script(ms, p.title + ' measures', `EVALUATE\nROW(\n${ms.slice(0, 4).map(m => `    "${m.name}", [${m.name}]`).join(',\n')}\n)`), ...Object.fromEntries(p.files.map(f => ['datasets/' + f, fs.readFileSync(path.join(ROOT, 'datasets', f))])) };
   put(`projects/packs/${p.id}.zip`, zip(Object.entries(E).sort(([a], [b]) => a < b ? -1 : 1).map(([n, d]) => [`${p.id}/${n}`, d]))); }
+/* ---- "Build a dashboard" walkthrough: guide and pack ---- */
+const guide = `# Build your first Power BI dashboard\n\nThis is the walkthrough of the app section "Build a dashboard". Everything is in one place, so you can print it. Buttons, pictures and previews that the steps mention are in the app.\n\n${STAGES.map((s, n) => `## ${n + 1}. ${s.title}${s.optional ? ' (optional)' : ''}\n\nAbout ${s.min} minutes.\n\n${clean(s.why).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, t, l) => l || t)}\n\n${s.steps.map((x, k) => `${k + 1}. ${clean(x.do)}${x.see ? `\n   *You should see:* ${clean(x.see)}` : ''}${x.code ? `\n\n   \`\`\`\n${daxText(ALL[x.code]).split('\n').map(l => '   ' + l).join('\n')}\n   \`\`\`\n` : ''}`).join('\n')}${s.fix.length ? `\n\n**If it looks different**\n\n${ul(s.fix.map(([q, a]) => `**${q.replace(/\*\*/g, '')}** ${a}`))}` : ''}`).join('\n\n')}${foot}`;
+put('projects/first-dashboard/guide.md', guide);
+{ const E = { 'guide.md': guide, 'measures.txt': `Create each measure with a right-click on the table Production > New measure.\n\n${DASH_MEASURES.map(n => daxText(ALL[n])).join('\n\n')}\n`, 'plant-theme.json': fs.readFileSync(path.join(OUT, 'datasets/powerbi/plant-theme.json')), ...Object.fromEntries(FILES.map(([f]) => [f.split('/').pop(), fs.readFileSync(path.join(ROOT, 'datasets', f))])) };
+  put(PACK, zip(Object.entries(E).sort(([a], [b]) => a < b ? -1 : 1).map(([n, d]) => [`first-dashboard/${n}`, d]))); }
 const kinds = { dax: 'DAX formula', number: 'calculation', choice: 'decision', match: 'matching', order: 'ordering', pq: 'transformation', model: 'relationships', visual: 'chart', rows: 'row selection', text: 'written answer' }, kind = t => [...new Set(t.parts.map(p => kinds[p.type]))].join(', ');
 put('solutions/curriculum-map.md', `# Curriculum map\n\nEach objective, where it is practiced, where the solution is, how it is assessed and which source it uses. The PL-300 area is for orientation only.\n\nThe solution of each exercise is behind **Show answer** in the lesson. The Desktop result is in the step **In Power BI Desktop**.\n\n${MODULES.map((m, n) => `## ${n + 1}. ${m.title}\n\n${tbl(['Lesson', 'Objective', 'Guided exercise', 'Independent task', 'Reviews', 'PL-300 area', 'Sources'], m.lessons.map(l => [`${l.id} ${l.title}`, l.objective, kind(l.guided), kind(l.own(0)), l.review.length + ' questions', [].concat(l.pl300).join(', '), l.sources.map(s => `[${s.t}](${s.u})`).join('<br>')]))}\n\nAssessment: checkpoint ${m.checkpoint.id}, ${m.checkpoint.title} (${kind(m.checkpoint.own(0))}).`).join('\n\n')}\n`);
 console.log('Wrote resources, templates, answer keys and project packs to', OUT);

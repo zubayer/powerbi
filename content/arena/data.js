@@ -1,0 +1,10 @@
+// Written by scripts/build_arena.mjs. Do not edit by hand.
+export const DATA = {
+  lines: {"labels":["Line 1 Moulding","Line 2 Machining","Line 3 Assembly","Line 4 Packaging"],"values":{"Good Units":[602689,741221,539421,768271],"Target Units":[625100,750500,553900,776500]}},
+  months: {"labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"values":{"Good Units":[225205,205675,226977,221541,220495,214198,236369,220662,221423,233558,204456,221043],"Defect Rate":[0.021073,0.020847,0.020405,0.020813,0.02246,0.021051,0.021797,0.022889,0.022683,0.023738,0.024644,0.025113]}},
+  shifts: {"labels":["Day","Evening","Night"],"values":{"Defect Rate":[0.021149,0.0214,0.024591],"Defective Units":[21709,18169,20572]}},
+  reasons: {"labels":["Changeover","Mechanical failure","Material shortage","Sensor fault","Quality hold","Minor jam","Operator unavailable","Planned clean overrun"],"values":{"Event Minutes":[51293,51306,11790,6972,8455,9798,7151,3643],"Stops":[2156,999,419,395,328,1280,353,300]}},
+  lineRates: {"labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"values":{"Line 1 Moulding":[0.022299,0.021594,0.021521,0.020892,0.022612,0.021449,0.020027,0.020333,0.02099,0.020242,0.021886,0.022175],"Line 2 Machining":[0.020301,0.021314,0.020812,0.020825,0.022249,0.019959,0.024752,0.028226,0.028998,0.030214,0.032423,0.033887],"Line 3 Assembly":[0.02116,0.020252,0.019679,0.019745,0.021302,0.019961,0.019687,0.020336,0.018515,0.020572,0.020986,0.021218],"Line 4 Packaging":[0.020866,0.020239,0.019706,0.021481,0.02339,0.022553,0.021903,0.021211,0.021067,0.022126,0.021841,0.02194]}},
+  late: {"labels":["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],"values":{"Late Lines":[16,28,26,27,31,26,26,24,39,34,41,44],"Eligible Lines":[80,116,117,143,121,118,119,118,126,137,129,160],"On Time %":[0.8,0.758621,0.777778,0.811189,0.743802,0.779661,0.781513,0.79661,0.690476,0.751825,0.682171,0.725]}},
+  partial: {"labels":["Jul","Aug","Sep","Oct","Nov","Dec"],"values":{"Good Units":[236369,220662,221423,233558,204456,78695]}},
+};

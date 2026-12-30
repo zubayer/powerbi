@@ -15,7 +15,7 @@
 13. Page `Run detail`: a **Table** with the columns of the wireframe. Drag Line[LineName] to **Add drill-through fields here**. *Expected: a Back button appears.*
 14. On page 1, right-click Line 3 in the bar chart, **Drill through > Run detail**. Use the Back button with Ctrl + click. *Expected: only runs of Line 3. Downtime Minutes 45,257 for 2025.*
 15. **Insert > Buttons > Clear all slicers** and a page navigator. Then test **Format > Edit interactions**: cards must react, slicers must not filter each other. *Expected: one click returns the page to its start.*
-16. Import `plant-theme.json` in **View > Themes**. Write result titles, units and alt text for each visual.
+16. Import `plant-theme.json` with **Design > Import theme** (older versions: **View > Themes**). Write result titles, units and alt text for each visual.
 17. Hidden page `Checks`: a table with the control totals below, plus the date of your check. *Expected: all values match.*
 
 ## Wireframe

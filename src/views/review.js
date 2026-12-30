@@ -1,5 +1,5 @@
 // Mixed review of passed lessons after 1, 3 and 7 days, plus an optional warm-up that never changes the schedule.
-import { h, clear, md } from '../ui.js'; import { store } from '../state.js'; import { LESSONS, CHECKPOINTS, byId } from '../../content/index.js'; import { renderTask, shuffle } from '../tasks.js';
+import { h, clear, md } from '../ui.js'; import { store } from '../state.js'; import { LESSONS, CHECKPOINTS, byId } from '../../content/index.js'; import { renderTask, shuffle } from '../tasks.js'; import { dueList } from './hands.js';
 const day = t => new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
 /** Neighbouring items come from different modules when possible. */
 export function mix(ids) { const left = [...ids], out = []; while (left.length) { const last = out.at(-1)?.slice(0, 3); let i = left.findIndex(x => x.slice(0, 3) !== last); if (i < 0) i = 0; out.push(left.splice(i, 1)[0]); } return out; }
@@ -13,6 +13,7 @@ export function view(el) {
     box.append(h('p', { cls: 'lede' }, 'One question per lesson, 1, 3 and 7 days after you pass it. Questions from different modules are mixed.'));
     box.append(due.length ? h('p', null, h('button', { type: 'button', cls: 'btn primary big', onClick: () => session(mix(due), true) }, `Start ${due.length} due review${due.length > 1 ? 's' : ''}`)) : h('p', null, h('strong', null, 'Nothing is due today. '), all.length ? '' : 'Pass a lesson without help, and its first review appears here one day later.'));
     if (seen.length) box.append(h('p', null, h('button', { type: 'button', cls: 'btn', onClick: () => session(mix(shuffle(seen.length, Math.floor(Date.now() / 1e3)).slice(0, 5).map(k => seen[k])), false) }, 'Free warm-up, up to 5 questions'), h('span', { cls: 'muted small' }, ' Uses lessons that you opened. Your schedule stays the same.')));
+    const hands = dueList(); if (hands) box.append(h('h2', null, 'Build again by hand'), h('p', { cls: 'muted' }, 'Daily skills that you built alone. The data is new, and no steps are shown.'), hands);
     if (later.length) box.append(h('h2', null, 'Coming up'), h('ul', null, later.slice(0, 12).map(([id, r]) => byId(id) ? h('li', null, h('a', { href: '#/lesson/' + id }, byId(id).title), ` on ${day(r.due)}, review ${r.stage + 1} of 3`) : null)));
     if (done) box.append(h('p', { cls: 'muted' }, `${done} lesson${done > 1 ? 's have' : ' has'} finished all three reviews.`));
     box.append(h('h2', null, 'Bookmarks'), marks.length ? h('ul', null, marks.map(l => h('li', null, h('a', { href: '#/lesson/' + l.id }, l.title)))) : h('p', { cls: 'muted' }, 'Use the Bookmark button in a lesson to collect topics here.'),
