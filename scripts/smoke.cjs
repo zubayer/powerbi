@@ -21,7 +21,7 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css
     await check('hands-on practice', async () => { await open('hands/8/2', '.st-live,.st-canvas'); });
     await check('practice workspace', async () => { await open('service'); await has(/not the Power BI Service/); });
     await check('final challenge', async () => { await open('challenge'); await has(/synthetic|invented/i); }); }
-  if (!any) await check('daily five', async () => { await open('arena'); await has(/1 of 5/); await open('arena/bank'); await has(/85 questions/); });
+  if (!any) await check('daily five', async () => { await open('arena'); await has(/1 of 5/); await open('arena/bank'); await has(/90 questions/); });
   if (!any) await check('picture guide', async () => { await open('screens'); await has(/Nine chapters/); await open('screens/6/try', 'svg.k [data-part=pin]'); });
   await check('no outside requests', () => { if (out.size) throw new Error([...out].join(', ')); });
   await b.close(); srv?.close(); console.log(bad ? `${bad} failed` : 'all passed'); process.exit(bad ? 1 : 0);

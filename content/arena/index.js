@@ -1,4 +1,4 @@
-// The question bank of the Practice Arena: 60 questions of its own, and the cases of the practice tools as links.
+// The question bank of the Practice Arena: 65 questions of its own, and the cases of the practice tools as links.
 import { READ } from './read.js'; import { NUMBERS } from './numbers.js'; import { FORMULAS } from './formulas.js'; import { ORDERS } from './orders.js'; import { MISTAKES } from './mistakes.js';
 import { CLINIC, PQ_CASES, MODEL_CASES, CHARTS } from '../practice.js';
 /** The order of the types is the order of the five daily questions. */

@@ -1,5 +1,5 @@
 // Type 1: read a chart. The numbers come from data.js. "proof" repeats the claim on the data, for the tests.
-import { O, Y, choice } from '../kit.js'; import { DATA } from './data.js';
+import { O, Y, choice } from '../kit.js'; import { DATA } from './data.js'; import { RATES } from '../stats/data.js';
 const short = l => String(l).replace(/^(Line \d).*/, '$1');
 const series = (d, names) => names.map(n => ({ name: short(n), values: DATA[d].values[n] }));
 const bars = (d, m, title, o = {}) => ({ kind: 'bars', o: { title, data: DATA[d].labels.map((l, i) => ({ label: short(l), value: DATA[d].values[m][i] })).sort(o.sort === false ? () => 0 : (a, b) => b.value - a.value), fmt: '#,0', valueName: m, ...o } });
@@ -7,6 +7,10 @@ const lines = (d, names, title, o = {}) => ({ kind: 'lines', o: { title, labels:
 const columns = (d, names, title, o = {}) => ({ kind: 'columns', o: { title, labels: DATA[d].labels.map(short), series: series(d, names), fmt: '#,0', ...o } });
 const v = (d, m) => DATA[d].values[m], at = (d, l) => DATA[d].labels.findIndex(x => x.startsWith(l)), top = a => a.indexOf(Math.max(...a)), sum = a => a.reduce((x, y) => x + y, 0);
 const q = (id, level, title, lesson, chart, part, rule, hints, proof) => ({ id, type: 'chart', topic: 'Charts', level, title, lesson, charts: [].concat(chart), part, rule, hints, proof });
+
+const MN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], add = l => l.reduce((a, d) => [a[0] + d[1], a[1] + d[2]], [0, 0]);
+/** Defect rate of Bearing Cap on Line 2 by month, with limits from January to June. */
+const CAP = (() => { const [n, d] = add(RATES.cap.filter(x => x[0] < '2025-07')), p = d / n, m = MN.map((_, i) => add(RATES.cap.filter(x => +x[0].slice(5, 7) === i + 1))), w = m.map(x => 3 * Math.sqrt(p * (1 - p) / x[0])); return { rate: m.map(x => x[1] / x[0]), hi: w.map(x => p + x), lo: w.map(x => p - x) }; })();
 
 export const READ = [
   q('read-shift', 1, 'What the bars really say', 'm01-l1', bars('shifts', 'Defect Rate', 'Defect rate by shift, 2025', { fmt: '0.00%' }),
@@ -45,4 +49,7 @@ export const READ = [
   q('read-cause', 3, 'Two things happen together', 'm12-l1', [lines('months', ['Good Units'], 'Good units by month, 2025'), lines('months', ['Defect Rate'], 'Defect rate by month, 2025', { fmt: '0.00%', min: 0.015, max: 0.03 })],
     choice('In November, output fell and the defect rate rose. What can you write in the report?', Y('Both happened in the same month, and the reason needs a separate check', 'The charts show timing. A stop list, a product mix or a maintenance log can show the reason.'), O('The higher defect rate caused the lower output', 'Defects explain only a small part. The rate rose by 0.1 points, and output fell by 12%.'), O('The lower output caused the higher defect rate', 'The charts do not show that. In February output fell and the rate fell, too.')),
     'Two lines that move together are a question, not an answer. Write what you see, then name the check.', ['What would you need to see to be sure about a cause?'], () => { const g = v('months', 'Good Units'), r = v('months', 'Defect Rate'); return g[10] < g[9] && r[10] > r[9] && Math.round((1 - g[10] / g[9]) * 100) === 12 && Math.round((r[10] - r[9]) * 1000) === 1 && g[1] < g[0] && r[1] < r[0]; }),
+  q('read-limits', 3, 'Up again, or not?', 'm13-l3', { kind: 'lines', o: { title: 'Defect rate of Bearing Cap with control limits, 2025', labels: MN, series: [{ name: 'Defect rate', values: CAP.rate }, { name: 'Upper limit', values: CAP.hi, dash: true, c: 2 }, { name: 'Lower limit', values: CAP.lo, dash: true, c: 2 }], fmt: '0.00%', min: 0.01, max: 0.018, legend: [['Defect rate', 1], ['Control limits', 2]] } },
+    choice('In December the rate is higher than in November. What do you tell the manager?', Y('All months are inside the limits, so the process did not change', 'The step from 1.30% to 1.50% is within the normal ups and downs.'), O('Quality got worse in December, find the cause', 'The point is inside the limits. The search would probably find nothing.'), O('November shows that the new method works', 'The low point is inside the limits, too. One good month proves nothing.')),
+    'Inside the control limits, single ups and downs are chance. Look for a cause only when a point is outside or many points stay on one side.', ['Does any point cross a dashed line?'], () => CAP.rate.every((r, i) => r < CAP.hi[i] && r > CAP.lo[i]) && Math.round(CAP.rate[10] * 1e4) === 130 && Math.round(CAP.rate[11] * 1e4) === 150),
 ];

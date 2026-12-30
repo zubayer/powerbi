@@ -61,3 +61,11 @@ test('many-to-many and bidirectional filters', () => {
   assert.equal(evaluate(m, 'COUNTROWS(D)', makeContext(m, { 'F[V]': [4] })), 1);
 });
 test('parser never touches JavaScript', () => { assert.throws(() => evaluate(shifts, 'process.exit(1)')); assert.throws(() => evaluate(shifts, 'constructor')); assert.throws(() => evaluate(shifts, 'toString()')); assert.throws(() => evaluate(shifts, '__proto__')); });
+test('statistics: median, percentile and standard deviation', () => {
+  const m = new Model({ tables: { S: T(['G', 'V'], [['a', 2], ['a', 4], ['a', 4], ['a', 4], ['a', 5], ['a', 5], ['a', 7], ['a', 9], ['b', 10], ['b', null], ['b', 20], ['c', 3], ['d', null]]) } }), e = (x, g) => evaluate(m, x, makeContext(m, { 'S[G]': [g] }));
+  near(e('MEDIAN(S[V])', 'a'), 4.5); near(e('MEDIAN(S[V])', 'b'), 15, 'blank left out'); near(e('MEDIAN(S[V])', 'c'), 3); assert.equal(e('MEDIAN(S[V])', 'd'), null);
+  near(e('STDEV.P(S[V])', 'a'), 2); near(e('STDEV.S(S[V])', 'a'), Math.sqrt(32 / 7)); near(e('STDEV.P(S[V])', 'b'), 5); near(e('STDEVX.P(S, S[V] * 2)', 'a'), 4); near(e('STDEVX.S(S, S[V])', 'a'), Math.sqrt(32 / 7));
+  near(e('PERCENTILE.INC(S[V], 0)', 'a'), 2); near(e('PERCENTILE.INC(S[V], 1)', 'a'), 9); near(e('PERCENTILE.INC(S[V], 0.9)', 'a'), 7.6); near(e('PERCENTILE.INC(S[V], 0.25)', 'b'), 12.5); assert.equal(e('PERCENTILE.INC(S[V], 0.5)', 'd'), null);
+  assert.throws(() => e('STDEV.P(S[V])', 'c'), /at least two values/); assert.throws(() => e('PERCENTILE.INC(S[V], 90)', 'a'), /between 0 and 1/); assert.throws(() => e('MEDIAN(S[V], 1)', 'a'), /Too many arguments/); assert.throws(() => e('PERCENTILE.INC(S[V])', 'a'), /a column and a share/);
+  assert.deepEqual(visual(m, { by: ['S[G]'], measures: ['median(S[V])'] }).rows.map(r => r.values[0]), [4.5, 15, 3]);
+});

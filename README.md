@@ -3,7 +3,7 @@
 A free course that teaches Power BI from zero with production, quality and delivery problems. It runs in a browser on a Mac, a phone or a Windows computer. It needs no account and no paid service.
 
 - **10-minute plan:** 20 short sessions, one factory story. You go from an Excel table to a finished one-page report and a simulated publishing decision. You do not need Power BI Desktop.
-- **Full course:** 36 lessons, 12 checkpoints, practice tools and three portfolio projects.
+- **Full course:** 39 lessons, 13 checkpoints, practice tools and three portfolio projects.
 
 ## Two ways to open it
 
@@ -45,17 +45,17 @@ You need **Python 3.8 or newer** and a current browser (Chrome, Edge, Firefox or
 
 - **10-minute plan:** each session has six steps: predict, watch, practice, on your own, explain, save. Every day has one DAX example with the arithmetic, a step-by-step screen simulation and a small report change. The time is a plan, not a measured value. A session never marks a lesson of the full course as passed.
 - **Browser report:** one manufacturing page that grows with the sessions. You choose values, charts and slicers, check the totals, print one A4 page, and save or reopen the report as a JSON file. It is a browser simulation with synthetic data, not a Power BI file.
-- **Practice Arena:** five new questions a day at `#/arena` (read a chart, calculate a number, finish a formula, order steps, find a mistake) with one try and an explanation, and a question bank with 85 exercises at `#/arena/bank`. A missed day does not set the count of practice days back.
+- **Practice Arena:** five new questions a day at `#/arena` (read a chart, calculate a number, finish a formula, order steps, find a mistake) with one try and an explanation, and a question bank with 90 exercises at `#/arena/bank`. A missed day does not set the count of practice days back.
 - **Picture guide:** nine short chapters at `#/screens` that show the online Power BI Service as labelled drawings, one click for each step. First you look, then you select the right place yourself. A page with all 45 pictures can be printed. The pictures are own drawings, not Microsoft screenshots.
 - **Report Studio:** build visuals by hand on a report page: insert, place fields, format, filter, move and resize, with undo. It uses the same report as the simple builder. Start with `#/studio`.
 - **Hands-on practice:** one action for each of the 20 days, in five stages: watch, follow, build alone, explain, revisit.
 - **Practice workspace:** a simulation of pinning visuals to a dashboard. Nothing is uploaded, and sharing is switched off.
 - **Final challenge:** an empty page, a manager's request, and a check with 100 points. It has a print page and a JSON file.
 - **Build a dashboard:** 13 stages from an empty file to a finished page. One optional stage pins it to a real Power BI dashboard. Each step says what to click and what you should see. It has a file pack, a preview that grows with your page, help for common problems and a printable list of all steps.
-- **Learn:** 36 lessons in 12 modules, with 12 checkpoints. Each lesson has a problem, an explanation, an experiment, a worked example, guided practice, Desktop steps, an independent task and an interview question.
+- **Learn:** 39 lessons in 13 modules, with 13 checkpoints. Module 13 covers median, spread, histograms, outliers and control charts; study it any time after module 9. Each lesson has a problem, an explanation, an experiment, a worked example, guided practice, Desktop steps, an independent task and an interview question.
 - **Practice:** DAX playground, DAX error clinic, Power Query lab, relationship lab, slicer lab, chart challenge and OEE bench.
 - **Projects:** three portfolio projects with data packs, briefs, reference measures, build guides, control totals and answer keys.
-- **Review:** short reviews after 1, 3 and 7 days, 53 interview questions, and a mock technical assessment in rotating forms.
+- **Review:** short reviews after 1, 3 and 7 days, 56 interview questions, and a mock technical assessment in rotating forms.
 
 ### Browser practice is not Power BI
 
@@ -86,7 +86,7 @@ All control totals are in `solutions/reference_values.json`. If a value differs,
 index.html        the app
 src/              app code: views, labs, and the DAX, Power Query and CSV engines
 content/daily/    the 20 sessions of the 10-minute plan
-content/arena/    the 60 questions of the Practice Arena
+content/arena/    the 65 questions of the Practice Arena
 content/studio/   the hands-on actions and the Power BI click paths
 content/          lessons, practice cases, projects, glossary and measures
 styles/ assets/   design and the local font files
@@ -100,6 +100,7 @@ V2_STATUS.md      record of the 10-minute plan update
 V3_STATUS.md      record of the Report Studio update, open checks and release sequence
 V3_1_STATUS.md    record of the Practice Arena update
 V3_2_STATUS.md    record of the Picture Guide update
+V3_3_STATUS.md    record of module 13, statistics and process control
 ```
 
 ## Change or extend it
@@ -114,6 +115,8 @@ The app has no build step. Edit a file and reload the page.
 python3 scripts/generate_data.py      # all CSV files, always the same result
 python3 scripts/verify_data.py        # integrity checks and control totals
 node scripts/build_daily.mjs          # preview of the daily Excel workbook
+node scripts/build_stats.mjs          # stops and defect rates of module 13
+python3 scripts/verify_stats.py       # independent check of module 13
 node scripts/build_resources.mjs      # DAX and M files, packs and answer keys
 ```
 

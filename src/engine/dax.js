@@ -316,7 +316,7 @@ class Ev {
   predicate(x, cx, rc, vars) {      // Table[Col] = value  ==>  FILTER(ALL(Table[Col]), ...)
     if (x.t === 'bin' && x.op === '&&') return [...this.predicate(x.l, cx, rc, vars), ...this.predicate(x.r, cx, rc, vars)];
     const cols = []; let hasMeasure = null;
-    (function walk(M, n) { if (!n || typeof n !== 'object') return; if (n.t === 'colref') { const t = M.table(n.tb); cols.push([t, M.colName(t, n.c)]); return; } if (n.t === 'ref' && M.measure(n.c)) hasMeasure = n.c; if (n.t === 'call' && /^(SUM|AVERAGE|MIN|MAX|COUNT|DISTINCTCOUNT|CALCULATE|SUMX|SELECTEDVALUE|COUNTROWS)$/.test(n.f)) { if (n.f === 'CALCULATE') hasMeasure = 'CALCULATE'; return; } for (const k of ['l', 'r', 'e']) walk(M, n[k]); (n.a || []).forEach(y => walk(M, y)); })(this.M, x);
+    (function walk(M, n) { if (!n || typeof n !== 'object') return; if (n.t === 'colref') { const t = M.table(n.tb); cols.push([t, M.colName(t, n.c)]); return; } if (n.t === 'ref' && M.measure(n.c)) hasMeasure = n.c; if (n.t === 'call' && /^(SUM|AVERAGE|MEDIAN|STDEVX?\.[PS]|PERCENTILE\.INC|MIN|MAX|COUNT|DISTINCTCOUNT|CALCULATE|SUMX|SELECTEDVALUE|COUNTROWS)$/.test(n.f)) { if (n.f === 'CALCULATE') hasMeasure = 'CALCULATE'; return; } for (const k of ['l', 'r', 'e']) walk(M, n[k]); (n.a || []).forEach(y => walk(M, y)); })(this.M, x);
     if (hasMeasure) fail('A CALCULATE true/false filter cannot use a measure.', `Store the value in a VAR first, or use FILTER( VALUES(...), [${hasMeasure}] > ... ).`);
     if (!cols.length) fail('A CALCULATE filter must refer to a column.', 'Example: Production[ShiftID] = "A"');
     const t = cols[0][0]; if (cols.some(c => c[0] !== t)) fail('A CALCULATE true/false filter can only use columns from one table.', 'Use separate filter arguments for each table.');
@@ -338,6 +338,9 @@ const nums = a => a.filter(v => v != null).map(v => num(v));
 const sum = a => { const n = nums(a); return n.length ? n.reduce((x, y) => x + y, 0) : null; };
 const ext = (a, s) => { const n = a.filter(v => v != null); return n.length ? n.reduce((x, y) => cmp(x, y) * s > 0 ? x : y) : null; };
 const avg = a => { const n = nums(a); return n.length ? n.reduce((x, y) => x + y, 0) / n.length : null; };
+// Statistics as Microsoft documents them: blanks are left out, STDEV needs two values, PERCENTILE.INC interpolates between ranks.
+const quantile = (a, k) => { const n = nums(a).sort((x, y) => x - y); if (!n.length) return null; const p = k * (n.length - 1), i = Math.floor(p); return i + 1 < n.length ? n[i] + (p - i) * (n[i + 1] - n[i]) : n[i]; };
+const stdev = (a, sample, fn) => { const n = nums(a); if (n.length < 2) fail(`${fn} needs at least two values, and here it found ${n.length}.`, 'One value has no spread. Use a group with more rows.'); const m = avg(n); return Math.sqrt(n.reduce((s, x) => s + (x - m) ** 2, 0) / (n.length - (sample ? 1 : 0))); };
 const lit = (e, d) => e == null ? d : e.t === 'name' ? e.v.toUpperCase() : e.v;
 const span = (from, to) => { const o = []; for (let d = toDay(from), z = toDay(to); d <= z; d++) o.push(fromDay(d)); return o; };
 const shift = (d, n, u) => u === 'DAY' ? fromDay(toDay(d) + n) : addMonths(d, n * (u === 'YEAR' ? 12 : u === 'QUARTER' ? 3 : 1));
@@ -356,6 +359,10 @@ export function formatValue(v, f) {
 }
 const FN = {
   SUM(a, cx) { return sum(this.colValues(a[0], cx, 'SUM')); }, AVERAGE(a, cx) { return avg(this.colValues(a[0], cx, 'AVERAGE')); },
+  MEDIAN(a, cx) { return quantile(this.colValues(a[0], cx, 'MEDIAN'), 0.5); },
+  'PERCENTILE.INC'(a, cx, rc, v) { if (a.length < 2) fail('PERCENTILE.INC needs a column and a share.', 'PERCENTILE.INC( Table[Column], 0.9 )'); const k = num(this.scalar(a[1], cx, rc, v)); if (!(k >= 0 && k <= 1)) fail('The second argument of PERCENTILE.INC must be between 0 and 1.', 'Write 0.9 for the 90th percentile.'); return quantile(this.colValues(a[0], cx, 'PERCENTILE.INC'), k); },
+  'STDEV.P'(a, cx) { return stdev(this.colValues(a[0], cx, 'STDEV.P'), false, 'STDEV.P'); }, 'STDEV.S'(a, cx) { return stdev(this.colValues(a[0], cx, 'STDEV.S'), true, 'STDEV.S'); },
+  'STDEVX.P'(a, cx, rc, v) { return stdev(this.iterate(a, cx, rc, v, 'STDEVX.P'), false, 'STDEVX.P'); }, 'STDEVX.S'(a, cx, rc, v) { return stdev(this.iterate(a, cx, rc, v, 'STDEVX.S'), true, 'STDEVX.S'); },
   MIN(a, cx, rc, v) { return a.length > 1 ? ext(a.map(x => this.scalar(x, cx, rc, v)), -1) : ext(this.colValues(a[0], cx, 'MIN'), -1); },
   MAX(a, cx, rc, v) { return a.length > 1 ? ext(a.map(x => this.scalar(x, cx, rc, v)), 1) : ext(this.colValues(a[0], cx, 'MAX'), 1); },
   COUNT(a, cx) { return this.colValues(a[0], cx, 'COUNT').filter(x => x != null).length || null; }, COUNTA(a, cx) { return this.colValues(a[0], cx, 'COUNTA').filter(x => x != null).length || null; },
@@ -410,9 +417,9 @@ const FN = {
   USERPRINCIPALNAME(a, cx) { return cx.user || 'you@example.com'; }, USERNAME(a, cx) { return cx.user || 'you@example.com'; },
   KEEPFILTERS() { fail('KEEPFILTERS can only be used as a filter argument of CALCULATE.'); }, USERELATIONSHIP() { fail('USERELATIONSHIP can only be used inside CALCULATE.'); },
 };
-const MAXARGS = Object.fromEntries('BLANK0 TRUE0 FALSE0 ABS1 AVERAGE1 COUNT1 COUNTA1 COUNTBLANK1 COUNTROWS1 DATESMTD1 DAY1 DISTINCT1 DISTINCTCOUNT1 FIRSTDATE1 HASONEVALUE1 INT1 ISBLANK1 ISFILTERED1 ISINSCOPE1 LASTDATE1 MONTH1 NOT1 PREVIOUSMONTH1 RELATED1 RELATEDTABLE1 SAMEPERIODLASTYEAR1 SQRT1 SUM1 VALUES1 YEAR1 AND2 OR2 AVERAGEX2 COUNTX2 DATESYTD2 EDATE2 EOMONTH2 FILTER2 MAX2 MIN2 MOD2 ROUND2 SELECTEDVALUE2 SUMX2 DATE3 DATEADD3 DATEDIFF3 DATESBETWEEN3 DIVIDE3 FORMAT3 IF3 MAXX3 MINX3 DATESINPERIOD4 TOTALYTD4 RANKX5'.split(' ').map(x => [x.slice(0, -1), +x.slice(-1)]));
+const MAXARGS = Object.fromEntries('BLANK0 TRUE0 FALSE0 MEDIAN1 STDEV.P1 STDEV.S1 STDEVX.P2 STDEVX.S2 PERCENTILE.INC2 ABS1 AVERAGE1 COUNT1 COUNTA1 COUNTBLANK1 COUNTROWS1 DATESMTD1 DAY1 DISTINCT1 DISTINCTCOUNT1 FIRSTDATE1 HASONEVALUE1 INT1 ISBLANK1 ISFILTERED1 ISINSCOPE1 LASTDATE1 MONTH1 NOT1 PREVIOUSMONTH1 RELATED1 RELATEDTABLE1 SAMEPERIODLASTYEAR1 SQRT1 SUM1 VALUES1 YEAR1 AND2 OR2 AVERAGEX2 COUNTX2 DATESYTD2 EDATE2 EOMONTH2 FILTER2 MAX2 MIN2 MOD2 ROUND2 SELECTEDVALUE2 SUMX2 DATE3 DATEADD3 DATEDIFF3 DATESBETWEEN3 DIVIDE3 FORMAT3 IF3 MAXX3 MINX3 DATESINPERIOD4 TOTALYTD4 RANKX5'.split(' ').map(x => [x.slice(0, -1), +x.slice(-1)]));
 export const SUPPORTED = Object.keys(FN).sort();
-export const KNOWN = new Set('LOOKUPVALUE GENERATESERIES CALENDAR CALENDARAUTO SUMMARIZECOLUMNS TREATAS CROSSFILTER WINDOW OFFSET INDEX RANK EARLIER UNION INTERSECT EXCEPT GENERATE ROW DATATABLE PARALLELPERIOD NEXTMONTH TOTALMTD TOTALQTD MEDIAN MEDIANX PERCENTILE.INC STDEV.P STDEV.S SEARCH FIND LEFT RIGHT MID LEN UPPER LOWER SUBSTITUTE TODAY NOW WEEKDAY WEEKNUM PRODUCT CEILING FLOOR LASTNONBLANK FIRSTNONBLANK CONTAINS GROUPBY SELECTCOLUMNS PARALLELPERIOD VAR.P LN EXP POWER'.split(' '));
+export const KNOWN = new Set('LOOKUPVALUE GENERATESERIES CALENDAR CALENDARAUTO SUMMARIZECOLUMNS TREATAS CROSSFILTER WINDOW OFFSET INDEX RANK EARLIER UNION INTERSECT EXCEPT GENERATE ROW DATATABLE PARALLELPERIOD NEXTMONTH TOTALMTD TOTALQTD MEDIANX PERCENTILEX.INC PERCENTILE.EXC SEARCH FIND LEFT RIGHT MID LEN UPPER LOWER SUBSTITUTE TODAY NOW WEEKDAY WEEKNUM PRODUCT CEILING FLOOR LASTNONBLANK FIRSTNONBLANK CONTAINS GROUPBY SELECTCOLUMNS PARALLELPERIOD VAR.P LN EXP POWER'.split(' '));
 
 /* ---------- public API ---------- */
 export function evaluate(model, expr, cx) { const ast = typeof expr === 'string' ? parse(splitDefinition(expr).expr) : expr; return new Ev(model).scalar(ast, cx || new Cx(), [], NOVARS); }

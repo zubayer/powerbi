@@ -4,8 +4,8 @@ import { QUESTIONS, LABS, BANK, TYPES, LEVELS, TOPICS, question } from '../conte
 import { gradePart, referenceResponse } from '../src/grade.js'; import { Model, visual, splitDefinition } from '../src/engine/dax.js'; import { plant } from './plant-node.mjs';
 import { emptyArena, cleanArena, pickFive, openDay, isDone, daysPracticed, record, statusOf, isAnswer, dayKey, KEEP_DAYS } from '../src/arena.js'; import { validateImport, emptyState, Store } from '../src/store.js'; import { fileText } from '../scripts/build_arena.mjs';
 const KINDS = Object.keys(TYPES), M = new Model(MODEL), near = (a, b, m) => assert.ok(a == null || b == null ? a == b : Math.abs(a - b) < 1e-5, `${m}: ${a} and ${b}`);
-test('arena: 12 questions of each type, easy to hard, with complete texts', () => {
-  assert.equal(QUESTIONS.length, 60); assert.equal(new Set(BANK.map(q => q.id)).size, BANK.length); assert.equal(LABS.length, 25); for (const k of KINDS) { const l = QUESTIONS.filter(q => q.type === k); assert.equal(l.length, 12, k); assert.deepEqual(l.map(q => q.level), l.map(q => q.level).sort(), k); for (const v of [1, 2, 3]) assert.ok(l.some(q => q.level === v)); }
+test('arena: 13 questions of each type, easy to hard, with complete texts', () => {
+  assert.equal(QUESTIONS.length, 65); assert.equal(new Set(BANK.map(q => q.id)).size, BANK.length); assert.equal(LABS.length, 25); for (const k of KINDS) { const l = QUESTIONS.filter(q => q.type === k); assert.equal(l.length, 13, k); assert.deepEqual(l.map(q => q.level), l.map(q => q.level).sort(), k); for (const v of [1, 2, 3]) assert.ok(l.some(q => q.level === v)); }
   for (const q of BANK) { assert.ok(TOPICS.includes(q.topic) && LEVELS[q.level] && q.title, q.id); if (q.type === 'lab') continue; assert.match(q.id, /^[a-z-]+$/); assert.ok(byId(q.lesson), q.id); assert.ok(q.rule.length > 30 && q.hints.length, q.id); }
 });
 for (const q of QUESTIONS) test('arena: ' + q.id, () => {
@@ -22,10 +22,10 @@ test('arena: product counts in a question are the counts of the plant, and an un
   const v = visual(plant(), { by: ['Product[ProductName]'], measures: ['Total Units', 'Defective Units'], filters: { 'Calendar[Year]': [2025] } }); for (const [n, u, d] of question('err-count').tables[0].rows) assert.deepEqual(v.rows.find(x => x.keys[0] === n).values, [u, d]);
   const loose = new Model({ ...MODEL, relationships: MODEL.relationships.filter(r => !r.to.startsWith('Line[')) }), x = visual(loose, { by: ['Line[LineName]'], measures: ['Total Units'] }); assert.deepEqual(x.rows.map(r => [r.keys[0], r.values[0]]), question('err-relation').tables[0].rows);
 });
-test('arena: 12 days bring 60 different questions, then missed ones come first', () => {
+test('arena: 13 days bring 65 different questions, then missed ones come first', () => {
   const a = emptyArena(), seen = new Set(); let t = 1e12;
-  for (let i = 1; i <= 12; i++) { const d = openDay(a, `2027-01-${String(i).padStart(2, '0')}`, QUESTIONS, KINDS); assert.deepEqual(d.ids.map(id => question(id).type), KINDS); d.ids.forEach((id, k) => { assert.ok(!seen.has(id)); seen.add(id); const ok = !(i === 7 && k === 1); d.r[k] = ok; record(a, id, ok, t++); }); }
-  assert.equal(seen.size, 60); const missed = a.days['2027-01-07'].ids[1], five = pickFive(a, QUESTIONS, KINDS); assert.equal(five[1], missed); assert.equal(five[0], a.days['2027-01-01'].ids[0], 'otherwise the oldest');
+  for (let i = 1; i <= 13; i++) { const d = openDay(a, `2027-01-${String(i).padStart(2, '0')}`, QUESTIONS, KINDS); assert.deepEqual(d.ids.map(id => question(id).type), KINDS); d.ids.forEach((id, k) => { assert.ok(!seen.has(id)); seen.add(id); const ok = !(i === 7 && k === 1); d.r[k] = ok; record(a, id, ok, t++); }); }
+  assert.equal(seen.size, 65); const missed = a.days['2027-01-07'].ids[1], five = pickFive(a, QUESTIONS, KINDS); assert.equal(five[1], missed); assert.equal(five[0], a.days['2027-01-01'].ids[0], 'otherwise the oldest');
 });
 test('arena: a set stays the same, a gap keeps the count, an unfinished day does not count', () => {
   const a = emptyArena(), d = openDay(a, '2027-01-01', QUESTIONS, KINDS), ids = [...d.ids]; record(a, ids[0], true); assert.deepEqual(openDay(a, '2027-01-01', QUESTIONS, KINDS).ids, ids); assert.equal(daysPracticed(a), 0); d.r = [true, false, true, true, true]; assert.ok(isDone(d)); openDay(a, '2027-01-20', QUESTIONS, KINDS); assert.equal(daysPracticed(a), 1);

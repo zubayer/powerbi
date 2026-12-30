@@ -1,6 +1,6 @@
 # Status
 
-Last update: 2026-12-26. The app is complete, with a 20-day plan, a browser report, the Report Studio, the Practice Arena and the Picture Guide (version 3.2). The details are in `V2_STATUS.md`, `V3_STATUS.md`, `V3_1_STATUS.md` and `V3_2_STATUS.md`.
+Last update: 2026-12-30. The app is complete, with a 20-day plan, a browser report, the Report Studio, the Practice Arena, the Picture Guide and module 13 on process control (version 3.3). The details are in `V2_STATUS.md`, `V3_STATUS.md`, `V3_1_STATUS.md`, `V3_2_STATUS.md` and `V3_3_STATUS.md`.
 
 **Online:** https://zubayer.github.io/powerbi/ shows the default branch, which is an older version than this folder.
 **Local:** `python3 start.py` (Windows: `py start.py`), then http://localhost:8123.
@@ -12,8 +12,8 @@ Last update: 2026-12-26. The app is complete, with a 20-day plan, a browser repo
 
 | Requirement | State | Evidence |
 | --- | --- | --- |
-| Starts from zero, with what, why, how, when and where | Done | 36 lessons in `content/modules/`; `tests/content.test.mjs` checks that every lesson has all its parts |
-| Orientation, Power Query, modeling, DAX, visuals, reports, service, security and performance | Done | 12 modules, `solutions/curriculum-map.md` |
+| Starts from zero, with what, why, how, when and where | Done | 39 lessons in `content/modules/`; `tests/content.test.mjs` checks that every lesson has all its parts |
+| Orientation, Power Query, modeling, DAX, visuals, reports, service, security and performance | Done | 13 modules, `solutions/curriculum-map.md` |
 | Detailed lesson: how to create a dashboard | Done | 13 stages in `content/dashboard.js`; `tests/dashboard.test.mjs` recalculates every number; test "build a dashboard" |
 | 20 sessions of about ten minutes, without Power BI Desktop | Done | `content/daily/`, `tests/daily.test.mjs`, `tests/e2e-daily.cjs` |
 | One-page browser report with checks, print and JSON file | Done | `src/views/report.js`, `tests/report.test.mjs` |
@@ -35,13 +35,13 @@ Last update: 2026-12-26. The app is complete, with a 20-day plan, a browser repo
 
 ## Test results
 
-Run on 2026-12-26 on Linux with Node.js 22.24, Python 3.13 and Chromium through Playwright.
+Run on 2026-12-30 on Linux with Node.js 22.24, Python 3.13 and Chromium through Playwright.
 
 | Command | Result |
 | --- | --- |
 | `python3 scripts/verify_data.py` | 19 of 19 checks passed |
-| `node --test tests/*.mjs` | 231 passed, 0 failed, 0 skipped |
-| `node tests/e2e.cjs` | 92 passed, 0 failed, see `V3_2_STATUS.md` |
+| `node --test tests/*.mjs` | 245 passed, 0 failed, 0 skipped |
+| `node tests/e2e.cjs` | 95 tests passed, see `V3_3_STATUS.md` for the runs |
 
 The browser tests open all pages and all lesson steps at 1440 px, 768 px and 390 px, in light and dark theme. They check sideways scrolling, headings, names of controls, contrast, console errors, links and downloads. They solve every guided exercise, every independent task and every checkpoint through the page.
 
